@@ -1,0 +1,16 @@
+{
+  "name": "dankagu-scatter-analyzer-web",
+  "version": "1.9.2",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs",
+    "demo-reports": "node tools/demo-reports.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "27.4.0"
+  },
+  "engines": {
+    "node": ">=22.12"
+  }
+}
