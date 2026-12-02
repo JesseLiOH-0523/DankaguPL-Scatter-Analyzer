@@ -1,0 +1,1322 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; frame-src 'self' about:; img-src data: blob:; base-uri 'none'; form-action 'none'">
+<title>DanKaguPL · Accuracy Scatter Lab</title>
+<script src="./frame.js"></script>
+<style>
+  :root {--bg:#0b0d16;--panel:#171b2b;--panel-alt:#111521;--border:#2a3044;--ink:#eff2fd;--muted:#9ba7c3;--faint:#70809e;--purple:#b86efa;--gold:#ffcf58;--fp:#35d9ee;--white:#f3f6ff;--mint:#7fe1c3}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at top left,#18122c 0%,#0b0d16 42%),var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft Yahei",sans-serif;font-size:14px}
+  button,input,select{font-family:inherit}
+  a{color:#c3a4ff}
+  .shell{max-width:1700px;margin:auto;padding:26px 28px 42px}
+  .header{display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:21px}
+  .brand{display:flex;gap:15px;align-items:center;min-width:0;max-width:100%}
+  .brand>div:last-child{min-width:0}
+  #meta{overflow-wrap:anywhere}
+  .mark{flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:15px;background:linear-gradient(145deg,#7038a7,#332457);font-size:24px;box-shadow:0 9px 35px #7529b030}
+  .eyebrow{text-transform:uppercase;font-size:10px;font-weight:800;letter-spacing:.24em;color:#bc9cec}
+  h1{margin:1px 0 0;font-size:24px;letter-spacing:-.04em;font-weight:750}
+  .subtitle{margin-top:4px;color:var(--muted);font-size:12px}
+  .pill{display:inline-flex;align-items:center;gap:8px;color:#8de4c4;background:#17372988;border:1px solid #2a6657;border-radius:999px;font-size:11px;font-weight:800;padding:8px 12px;letter-spacing:.04em}
+  .pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#75e1be;box-shadow:0 0 9px #75e1be}
+  .header-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .language-wrap{display:flex;gap:8px;align-items:center;font-size:11px;color:var(--muted)}
+  .language-wrap select{width:auto;min-width:135px;padding:8px 28px 8px 10px;border-color:#4a3c69;cursor:pointer}
+  .language-icon{width:22px;height:22px;flex:none}
+  .statistics-kpi{color:var(--ink);text-align:left;cursor:pointer;font:inherit;position:relative}
+  .statistics-kpi span{display:block}
+  .statistics-kpi:hover{border-color:#b686ff;background:#211c35}
+  .statistics-kpi:focus-visible{outline:2px solid #ca9afa;outline-offset:3px}
+  .statistics-kpi .l{color:#d7b8ff;font-weight:800}
+  .statistics-kpi .arrow{position:absolute;right:14px;top:14px;color:#be9beb}
+  .stats-lock{position:fixed;inset:0;z-index:50;background:#050711b8;backdrop-filter:blur(3px);display:grid;place-items:center;padding:22px}
+  .stats-lock[hidden]{display:none}
+  .stats-lock-card{max-width:460px;padding:28px;text-align:center;line-height:1.7}
+  .stats-lock-card p{color:var(--muted)}
+  .popup-error{color:#ffbcbf;font-size:12px;line-height:1.5}
+  .source-help{color:#8393af;font-size:11px;line-height:1.7;margin:-7px 0 16px}
+  .source-help[hidden]{display:none}
+  .report-provenance{color:#96a7c6;font-size:11px;line-height:1.7;margin:-7px 0 16px;overflow-wrap:anywhere}
+  .comparison-info{border:1px solid #54416d;border-radius:12px;background:#241b354d;padding:13px 16px;margin:0 0 16px;line-height:1.7}
+  .comparison-info[hidden],.report-provenance[hidden]{display:none}
+  .comparison-name{font-size:12px;font-weight:750;color:#d7b8ff;overflow-wrap:anywhere}
+  .comparison-note{font-size:12px;color:#b2bdd3;margin-top:3px}
+  .comparison-controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px;margin-top:11px;font-size:11px;color:#bdc9df}
+  .comparison-controls input{width:210px;max-width:60%;accent-color:#bb8be9;cursor:pointer}
+  .comparison-controls output{min-width:36px;font-weight:750;color:#d9bbff}
+  .comparison-controls .close-comparison{margin-left:auto;padding:7px 11px;font-size:11px;white-space:nowrap}
+  .comparison-provenance{font-size:10px;color:#8393af;margin-top:5px;overflow-wrap:anywhere}
+  .layout{display:grid;grid-template-columns:272px minmax(0,1fr);gap:17px;align-items:start}
+  .panel{border:1px solid var(--border);background:linear-gradient(175deg,#1b1e30,#131827);border-radius:18px;box-shadow:0 10px 35px #0002}
+  .sidebar{padding:19px 17px;position:sticky;top:14px}
+  .group{padding-bottom:20px;margin-bottom:18px;border-bottom:1px solid var(--border)}
+  .group:last-child{padding-bottom:0;margin-bottom:0;border-bottom:0}
+  .group-header{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:13px}
+  .group-title{font-size:12px;font-weight:800;letter-spacing:.06em}
+  .group-hint{font-size:10px;color:var(--faint)}
+  .picks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pick{cursor:pointer;display:block;user-select:none}
+  .pick input{position:absolute;opacity:0;pointer-events:none}
+  .pick span{display:flex;align-items:center;justify-content:center;gap:7px;border:1px solid #363d55;background:#101525;padding:10px 5px;border-radius:10px;font-size:12px;font-weight:700;color:#8995b4;transition:background .15s,border-color .15s}
+  .pick span:before{content:"";display:block;width:7px;height:7px;border-radius:50%;border:1.5px solid #69728f}
+  .pick input:checked+span{border-color:#8756c5;background:#4b2b7255;color:#f2ddff}
+  .pick input:checked+span:before{background:#c894ff;border-color:#c894ff;box-shadow:0 0 8px #8f4eff}
+  .pick input:focus-visible+span{outline:2px solid #ca9afa;outline-offset:2px}
+  .statuses{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+  html:not([lang="ja"]) .statuses{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .statuses .pick span{font-size:10px;padding:11px 0;gap:4px}
+  .statuses .pick span:before{width:9px;height:9px;flex:none}
+  .statuses .pick[data-color="failed"] input:checked+span{border-color:#ce6377;color:#ffbfca;background:#ff7f8f18}
+  .statuses .pick[data-color="failed"] input:checked+span:before{background:#ff7f8f;border-color:#ff7f8f;box-shadow:none}
+  .statuses .pick[data-color="clear"] input:checked+span{border-color:#d0d7e3;color:#f1f4fa;background:#fff1}
+  .statuses .pick[data-color="clear"] input:checked+span:before{background:#f4f6fa;border-color:#f4f6fa;box-shadow:none}
+  .statuses .pick[data-color="ab"] input:checked+span{border-color:#af904a;color:#ffe7a1;background:#ffcd4f18}
+  .statuses .pick[data-color="ab"] input:checked+span:before{background:var(--gold);border-color:var(--gold);box-shadow:none}
+  .statuses .pick[data-color="fp"] input:checked+span{border-color:#2aafc1;color:#a8f6ff;background:#35d9ee18}
+  .statuses .pick[data-color="fp"] input:checked+span:before{background:var(--fp);border-color:var(--fp);box-shadow:none}
+  .field{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .field label{font-size:11px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
+  .field input,.query,select{min-width:0;width:100%;outline:0;border-radius:10px;border:1px solid #3a445d;background:#0c1020;color:var(--ink);padding:10px 10px;font-size:12px}
+  .field input:focus,.query:focus,select:focus{border-color:#bf90ff;box-shadow:0 0 0 2px #ba91ff18}
+  .presets{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px}
+  .presets button{color:#bfc8df;border:1px solid #39435a;background:#151a2c;border-radius:8px;font-size:10px;padding:8px 0;cursor:pointer}
+  .presets button:hover,.presets button.active{background:#48356a;border-color:#b686ff;color:#fff}
+  .tiny{font-size:11px;color:#a0abc7;line-height:1.55;margin-top:9px}
+  .check-line{display:flex;align-items:flex-start;gap:8px;color:#ced5eb;font-size:12px;line-height:1.5;margin-top:12px;cursor:pointer}
+  .check-line input{accent-color:#ae80ec;margin-top:3px}
+  .btn{border:1px solid #554578;border-radius:10px;padding:10px 12px;color:#f1e8ff;background:#413158;font-size:12px;cursor:pointer;font-weight:750}
+  .btn:hover{background:#5b4178}
+  .btn.secondary{background:#181d30;border-color:#39425b;color:#dae2f8}
+  .btn.secondary:hover{background:#222a43}
+  .btn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+  .main{min-width:0;display:flex;flex-direction:column;gap:16px}
+  .summary{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px}
+  .kpi{min-width:0;border:1px solid var(--border);border-radius:14px;background:#151a2a;padding:16px 16px 13px}
+  .kpi .v{font-weight:800;font-size:25px;letter-spacing:-.05em;white-space:nowrap}
+  .kpi .l{color:var(--muted);font-size:11px;margin-top:7px}
+  .kpi .sub{color:var(--faint);font-size:10px;margin-top:4px}
+  .plot-panel{padding:17px 17px 14px}
+  .plot-header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:0 4px 7px}
+  .plot-name{font-size:15px;font-weight:800}
+  .plot-info{font-size:11px;color:var(--muted)}
+  .plot-container{position:relative;width:100%;}
+  canvas{display:block;width:100%;height:615px;border-radius:10px;cursor:crosshair;touch-action:pan-y}
+  .hover-overlay{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;cursor:default}
+  .linked-tooltip{border-top:1px solid #56627c;margin-top:9px;padding-top:8px}
+  .linked-tooltip-title{font-weight:750;color:#a8eff3}
+  .linked-tooltip-note{font-size:10px;color:#b9c5dc}
+  .tooltip{position:absolute;z-index:3;background:#252a3f;border:1px solid #7f89a4;box-shadow:0 12px 30px #0009;max-width:260px;min-width:178px;border-radius:12px;padding:13px 15px;pointer-events:none;font-size:11px;line-height:1.7;color:#dde3f6;display:none}
+  .tooltip strong{color:#fff;font-size:13px}
+  .tooltip{overflow-wrap:anywhere}
+  .tooltip .sub{color:#aeb9d1}
+  .plot-footer{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid #293146;padding:12px 4px 0;margin-top:5px;color:#a2acc6;font-size:11px;line-height:1.55}
+  .count-break{font-weight:750;color:#f9d57b}
+  .below{padding:19px}
+  .below-header{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:12px}
+  .below h2{font-size:15px;margin:0}
+  select{width:auto;min-width:185px}
+  .table-scroll{overflow:auto;max-height:368px;border:1px solid #30384c;border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:12px;min-width:710px}
+  th{text-align:left;color:#a4adc5;position:sticky;top:0;background:#232839;font-size:11px;z-index:1;font-weight:800;padding:11px 12px}
+  td{padding:10px 12px;border-top:1px solid #2c3448;color:#d5ddf1;white-space:nowrap}
+  td.song-title-cell{white-space:normal;min-width:180px;max-width:300px;overflow-wrap:anywhere;line-height:1.55}
+  .song-title-current{color:#edf0fc}
+  tr:nth-child(2n){background:#131a2a66}
+  .tag{border-radius:999px;padding:3px 8px;font-size:10px;font-weight:800;display:inline-block}
+  .tag.failed{color:#ffbfca;border:1px solid #ce6377;background:#ff7f8f22}
+  .tag.clear{color:#ebeeff;border:1px solid #8692ab;background:#adb4c522}
+  .tag.fc{color:#e7caff;border:1px solid #8d53cb;background:#8532cc29}
+  .tag.ab{color:#ffe2a2;border:1px solid #bb8c2e;background:#ffd15a22}
+  .tag.fp{color:#a4f5ff;border:1px solid #259fb1;background:#35d9ee25}
+  .under-table{margin-top:10px;color:var(--muted);font-size:11px}
+  .warnings{font-size:11px;padding:12px;border:1px solid #9b804b;background:#6f55241c;color:#f1d79b;border-radius:10px;margin-top:13px;display:none}
+  .app-info{color:#b9c6df;font-size:12px;font-weight:650;padding:5px}
+  .catalog-warnings{border:1px solid #bc8544;background:#3a2c1b;color:#ffe0ad;border-radius:12px;padding:14px 18px;margin:0 0 18px;font-size:13px;line-height:1.75}
+  .catalog-warnings[hidden]{display:none}
+  .report-warnings{border-color:#bf7187;background:#38232d;color:#ffd0d9}
+  .report-warnings strong{color:#ffe2e9}
+  .warning-times{font-size:11px;overflow-wrap:anywhere}
+  .warning-times time{font-family:Consolas,monospace}
+  .warning-source+.warning-source{border-top:1px solid #74533b;margin-top:12px;padding-top:9px}
+  .catalog-warnings strong{display:block;font-size:14px;color:#ffe9c8}
+  .catalog-warnings p{margin:6px 0 0;overflow-wrap:anywhere}
+  .validation-panel{margin:0 0 18px}
+  .validation-panel>h2{font-size:12px;letter-spacing:.04em;color:#b9c5dd;margin:0 0 8px}
+  .validation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .validation-card{min-width:0;border:1px solid #39425a;background:#141b2b;border-radius:12px;padding:14px 16px}
+  .validation-card h3{margin:0 0 7px;font-size:12px;color:#b7c3dc}
+  .validation-file{font-size:12px;color:#e2e9f8;overflow-wrap:anywhere}
+  .validation-result{font-size:13px;font-weight:750;line-height:1.6;margin-top:7px;color:#b0bfd9}
+  .validation-result[data-state="valid"]{color:#8ce2c1}
+  .validation-result[data-state="caution"]{color:#ffd187}
+  .validation-result[data-state="invalid"]{color:#ffc5d2}
+  .validation-checks{font-size:11px;color:#b8c7dc;line-height:1.7}
+  .validation-card .report-provenance,.validation-card .comparison-provenance{font-size:10px;line-height:1.7;margin:7px 0 0;color:#8fa2c1}
+  .validation-attempt{margin-top:12px;padding:10px 12px;border:1px solid #6b5b3e;border-radius:8px;background:#332b20;color:#e9d5ad;font-size:11px;line-height:1.7;overflow-wrap:anywhere}
+  .validation-attempt[data-state="invalid"]{border-color:#86515f;background:#3b2530;color:#ffc5d2}
+  .validation-attempt strong,.validation-attempt span{display:block}
+  .validation-attempt p{margin:5px 0 0;color:#b7c2d6}
+  .validation-attempt[hidden],.validation-clear[hidden]{display:none}
+  .validation-clear{margin-top:8px;font-size:11px;padding:6px 10px}
+  @media(max-width:710px){.validation-grid{grid-template-columns:1fr}}
+  .footnote{color:var(--faint);font-size:11px;line-height:1.7;padding:2px 5px}
+  .muted{color:var(--muted)}
+  @media(max-width:1100px){.shell{padding:18px}.layout{grid-template-columns:1fr}.sidebar{position:static}.summary{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:710px){.summary{grid-template-columns:repeat(2,1fr)}.shell{padding:10px}.plot-panel{padding:12px 6px}.sidebar{padding:14px}.kpi .v{font-size:21px}canvas{height:470px}h1{font-size:20px}}
+.embedded-statistics{padding:0;width:min(96vw,980px);height:min(92vh,900px);max-height:95vh;border:1px solid #53455f;border-radius:12px;background:#141725;box-shadow:0 18px 60px #0009}
+.embedded-statistics::backdrop{background:#080b14bb}.embedded-statistics iframe{display:block;border:0;width:100%;height:100%}
+.web-home{display:inline-block;margin:0 0 15px;text-decoration:none;color:#c9acf2}.web-home:hover{text-decoration:underline}
+@media(max-width:710px){.header-actions{flex-wrap:wrap}.validation-grid{min-width:0}.sidebar{min-width:0}}
+</style>
+</head>
+<body>
+<div class="shell" id="dashboard">
+ <a class="web-home" href="https://jesselioh.github.io/dankagu/#scatter-analyzer" target="_top">‹ DankaguPL Lab</a>
+ <header class="header">
+  <div class="brand"><div class="mark">✦</div><div><div class="eyebrow">DanKaguPL · performance lab</div><h1>Difficulty × Accuracy <span class="muted">/ Scatter</span></h1><div id="meta" class="subtitle" data-i18n="loading">从本地存档加载中…</div></div></div>
+  <div class="header-actions">
+  <button id="openSourceButton" class="btn secondary" type="button" data-i18n="openSource" aria-describedby="sourceHelp" hidden>浏览文件…</button>
+  <button id="compareButton" class="btn secondary" type="button" data-i18n="compareWith" aria-describedby="sourceHelp" hidden>比较…</button>
+  <label class="language-wrap"><svg class="language-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/></svg><select id="languageSelect" aria-label="Language"><option value="zh-CN">简体中文</option><option value="ja">日本語</option><option value="en">English</option></select></label>
+  <div class="pill">WEB · READ ONLY</div>
+  </div>
+ </header>
+ <section id="validationPanel" class="validation-panel" aria-labelledby="validationTitle">
+  <h2 id="validationTitle" data-i18n="validationTitle">文件校验</h2>
+  <div class="validation-grid">
+   <article id="validationCurrent" class="validation-card" aria-labelledby="validationCurrentLabel">
+    <h3 id="validationCurrentLabel" data-i18n="seriesCurrent">当前</h3><div id="validationCurrentActive" class="validation-file"></div><div id="validationCurrentResult" class="validation-result" role="status"></div><div id="validationCurrentChecks" class="validation-checks"></div><div id="reportProvenance" class="report-provenance" hidden></div><div id="validationCurrentAttempt" class="validation-attempt" role="status" hidden></div>
+   </article>
+   <article id="validationComparison" class="validation-card" aria-labelledby="validationComparisonLabel">
+    <h3 id="validationComparisonLabel" data-i18n="seriesComparison">对比</h3><div id="validationComparisonActive" class="validation-file"></div><div id="validationComparisonResult" class="validation-result" role="status"></div><div id="validationComparisonChecks" class="validation-checks"></div><div id="comparisonProvenance" class="comparison-provenance"></div><div id="validationComparisonAttempt" class="validation-attempt" role="status" hidden></div><button id="clearComparisonAttempt" class="btn secondary validation-clear" type="button" data-i18n="validationClearAttempt" hidden>清除此载入尝试</button>
+   </article>
+  </div>
+ </section>
+ <section id="reportWarnings" class="catalog-warnings report-warnings" role="status" aria-live="polite" hidden></section>
+ <section id="resultWarnings" class="catalog-warnings" role="status" aria-live="polite" hidden></section>
+ <section id="catalogWarnings" class="catalog-warnings" role="status" aria-live="polite" hidden></section>
+ <div id="sourceHelp" class="source-help" data-i18n="sourceHelp" hidden></div>
+ <section id="comparisonInfo" class="comparison-info" hidden><div id="comparisonName" class="comparison-name"></div><div id="comparisonNote" class="comparison-note"></div><div class="comparison-controls"><label for="comparisonOpacity" data-i18n="comparisonOpacity">对比点不透明度</label><input id="comparisonOpacity" type="range" min="0" max="100" step="1" value="40" aria-describedby="comparisonOpacityHelp"><output id="comparisonOpacityValue" for="comparisonOpacity">40%</output><span id="comparisonOpacityHelp" data-i18n="comparisonOpacityHelp">数值越高，对比点越明显。</span><button id="closeComparisonButton" class="btn secondary close-comparison" type="button" data-i18n="closeComparison">关闭对比</button></div></section>
+ <div id="desktopStatus" class="warnings" role="status" style="display:none;margin:0 0 16px"></div>
+ <div class="layout">
+  <aside class="sidebar panel">
+   <div class="group">
+    <div class="group-header"><span class="group-title" data-i18n="mode">键位模式</span><span class="group-hint" data-i18n="multi">可多选</span></div>
+    <div class="picks">
+     <label class="pick"><input type="checkbox" data-filter="mode" value="4K"><span>4 KEY</span></label>
+     <label class="pick"><input type="checkbox" data-filter="mode" value="6K" checked><span>6 KEY</span></label>
+    </div>
+   </div>
+   <div class="group">
+    <div class="group-header"><span class="group-title" data-i18n="difficulty">谱面难度</span><span class="group-hint">Easy – Lunatic</span></div>
+    <div class="picks">
+     <label class="pick"><input type="checkbox" data-filter="difficulty" value="Easy" checked><span>EASY</span></label>
+     <label class="pick"><input type="checkbox" data-filter="difficulty" value="Normal" checked><span>NORMAL</span></label>
+     <label class="pick"><input type="checkbox" data-filter="difficulty" value="Hard" checked><span>HARD</span></label>
+     <label class="pick"><input type="checkbox" data-filter="difficulty" value="Lunatic" checked><span>LUNATIC</span></label>
+    </div>
+   </div>
+   <div class="group">
+    <div class="group-header"><span class="group-title" data-i18n="levelFilter">难度评级范围</span><span class="group-hint" data-i18n="integerRange">整数 0–35</span></div>
+    <div class="field">
+     <label><span data-i18n="minLevel">最低评级</span><input id="minLevel" type="number" min="0" max="35" step="1" value="0" inputmode="numeric" aria-describedby="levelError"></label>
+     <label><span data-i18n="maxLevel">最高评级</span><input id="maxLevel" type="number" min="0" max="35" step="1" value="35" inputmode="numeric" aria-describedby="levelError"></label>
+    </div>
+    <div class="tiny" data-i18n="levelHelp">包含上下限；按官方小数评级筛选。</div>
+    <div id="levelError" class="tiny" data-i18n="levelError" role="alert" style="color:#ffbcbf;display:none">请输入 0–35 的整数，且下限不得高于上限。</div>
+   </div>
+   <div class="group">
+    <div class="group-header"><span class="group-title" data-i18n="status">历史最佳状态</span><span class="group-hint" data-i18n="exclusive">五类互斥</span></div>
+    <div class="statuses">
+     <label class="pick" data-color="failed"><input type="checkbox" data-filter="status" value="FAILED"><span>FAILED</span></label>
+     <label class="pick" data-color="clear"><input type="checkbox" data-filter="status" value="CLEAR" checked><span>CLEAR</span></label>
+     <label class="pick" data-color="fc"><input type="checkbox" data-filter="status" value="FC" checked><span>FC</span></label>
+     <label class="pick" data-color="ab"><input type="checkbox" data-filter="status" value="AB" checked><span>AB</span></label>
+     <label class="pick" data-color="fp"><input type="checkbox" data-filter="status" value="FP" checked><span>FP</span></label>
+    </div>
+   </div>
+   <div class="group">
+    <div class="group-header"><span class="group-title" data-i18n="yTitle">击打时机准确度 (%)</span><span class="group-hint" data-i18n="defaultAxis">默认 80–100</span></div>
+    <div class="field">
+      <label><span data-i18n="minAccuracy">最低准确度</span><input id="minY" type="number" min="0" max="99.99" step="0.5" value="80"></label>
+      <label><span data-i18n="maxAccuracy">最高准确度</span><input id="maxY" type="number" min="0.01" max="100" step="0.5" value="100"></label>
+    </div>
+    <div class="presets">
+      <button type="button" data-range="80,100" class="active">80–100%</button>
+      <button type="button" data-range="95,100">95–100%</button>
+      <button type="button" data-range="0,100">0–100%</button>
+    </div>
+    <div id="rangeError" class="tiny" data-i18n="rangeError" style="color:#ffbcbf;display:none">纵轴上限必须大于下限，且在 0–100% 内。</div>
+   </div>
+   <div class="group">
+    <div class="group-header"><span class="group-title" data-i18n="search">Music ID 检索</span><span class="group-hint" data-i18n="exact">精确匹配</span></div>
+    <input class="query" id="searchID" data-i18n-placeholder="searchPlaceholder" placeholder="例如：224 或 224,330" inputmode="numeric">
+    <label class="check-line"><input type="checkbox" id="jitter"><span data-i18n="jitter">对重合点添加微小视觉偏移（不改变真实数值）</span></label>
+   </div>
+   <div class="group">
+    <div class="btn-row">
+      <button id="exportPNG" class="btn" type="button" data-i18n="exportPNG">↓ 保存 PNG</button>
+      <button id="exportCSV" class="btn secondary" type="button" data-i18n="exportCSV">↓ 导出完整报告</button>
+    </div>
+    <div id="exportHelp" class="tiny" data-i18n="exportHelp"></div>
+    <div id="warnings" class="warnings"></div>
+   </div>
+  </aside>
+  <main class="main">
+   <div class="summary">
+    <div class="kpi"><div id="kpiVisible" class="v">—</div><div class="l" data-i18n="kpiVisible">图内可见点数</div><div id="kpiVisibleSub" class="sub" data-i18n="kpiVisibleSub">适用纵轴范围</div></div>
+    <div class="kpi"><div id="kpiTotal" class="v">—</div><div class="l" data-i18n="kpiTotal">符合筛选的谱面</div><div class="sub" data-i18n="kpiTotalSub">不受纵轴裁剪影响</div></div>
+    <div class="kpi"><div id="kpiFC" class="v" style="color:#d5a0ff">—</div><div class="l" data-i18n="kpiFC">图内 FC + AB + FP</div><div class="sub" data-i18n="kpiFCSub">含 AB 与 FP</div></div>
+    <div class="kpi"><div id="kpiAB" class="v" style="color:#ffd879">—</div><div class="l" data-i18n="kpiAB">图内 AB + FP</div><div class="sub" data-i18n="kpiABSub">包含 FP</div></div>
+    <div class="kpi"><div id="kpiFP" class="v" style="color:#35d9ee">—</div><div class="l" data-i18n="kpiFP">图内 FP</div><div class="sub" data-i18n="kpiFPSub">Frame Perfect</div></div>
+    <button class="kpi statistics-kpi" id="statisticsButton" type="button" aria-haspopup="dialog"><span class="arrow" aria-hidden="true">↗</span><span id="kpiMedian" class="v">—</span><span class="l" data-i18n="statistics">统计数据</span><span class="sub" data-i18n="statisticsOpen">中位数 · 点击查看全部统计</span></button>
+   </div>
+   <div id="popupError" class="popup-error" role="alert" hidden></div>
+   <section class="plot-panel panel">
+    <div class="plot-header"><div class="plot-name" data-i18n="plotName">谱面等级 × 击打时机准确度</div><div id="subtitle" class="plot-info">谱面记录 · 每张谱面一个点</div></div>
+    <div class="plot-container"><canvas id="graph" aria-label="DanKaguPL 评级和准确度的可筛选散点图"></canvas><canvas id="hoverGraph" class="hover-overlay" aria-hidden="true"></canvas><div id="tooltip" class="tooltip"></div></div>
+    <div class="plot-footer">
+      <div><span id="legendCounts">FAILED / CLEAR / FC / AB / FP</span><span class="muted" data-i18n="legendColors"> · 珊瑚红 / 白 / 紫 / 金 / 青</span></div>
+      <div id="clipNote" data-i18n="clipInitial">与记录相关的数量在此显示</div>
+    </div>
+   </section>
+   <section class="below panel">
+    <div class="below-header"><h2 data-i18n="details">当前筛选的谱面明细</h2><div class="btn-row"><span id="rowsTotal" class="muted" style="font-size:11px"></span><select id="sortOrder"><option value="level_desc" data-i18n="sortLevelDesc">评级高 → 低</option><option value="level_asc" data-i18n="sortLevelAsc">评级低 → 高</option><option value="acc_asc" data-i18n="sortAccAsc">准确度低 → 高</option><option value="acc_desc" data-i18n="sortAccDesc">准确度高 → 低</option><option value="plays_desc" data-i18n="sortPlays">游玩次数多 → 少</option></select></div></div>
+    <div class="table-scroll"><table><thead><tr><th data-i18n="thMusic">Music ID</th><th data-i18n="thTitle">歌名</th><th data-i18n="thMode">键位 · 难度</th><th data-i18n="thLevel">谱面等级</th><th data-i18n="thAccuracy">击打时机准确度</th><th data-i18n="thStatus">最高状态</th><th data-i18n="thPlays">游玩次数</th></tr></thead><tbody id="detailsBody"></tbody></table></div>
+    <div class="under-table" id="tableNote" data-i18n="tableInitial">明细仅显示前 100 行，完整数据请导出 CSV。</div>
+   </section>
+   <div class="footnote" id="footnote" data-i18n="footnote">数据来自存档与 DLC17 评级、歌名表。同一首歌的不同谱面独立计点；准确度与 Clear/FC/AB/FP 标志可能来自不同场游玩。全程离线，不上传存档。</div>
+   <footer id="appInfo" class="app-info"></footer>
+  </main>
+ </div>
+</div>
+<div id="statsLock" class="stats-lock" hidden role="dialog" aria-modal="true" aria-labelledby="statsLockTitle"><div class="panel stats-lock-card"><h2 id="statsLockTitle" data-i18n="statistics">统计数据</h2><p data-i18n="statsLocked">统计窗口已打开。关闭该窗口后才能继续操作主页面。</p><button class="btn" id="focusStatistics" type="button" data-i18n="focusStatistics">返回统计窗口</button></div></div>
+
+<script>
+(()=>{
+'use strict';
+if (!window.analyzerWeb) return;
+const payload=window.analyzerWeb.getPayload();
+const records=payload.data;
+const meta=payload.metadata;
+const $=(id)=>document.getElementById(id);
+const canvas=$('graph'); const ctx=canvas.getContext('2d');
+const hoverCanvas=$('hoverGraph'),hoverCtx=hoverCanvas.getContext('2d');
+const currentMarkerMask=document.createElement('canvas'),maskCtx=currentMarkerMask.getContext('2d');
+const tip=$('tooltip');
+const palette={FAILED:'#ff7f8f',CLEAR:'#f5f6fd',FC:'#bb6bf2',AB:'#ffd15e',FP:'#35d9ee'};
+const translations={"zh-CN":{"loading":"从本地存档加载中…","language":"语言","mode":"键位模式","multi":"可多选","difficulty":"谱面难度","status":"历史最佳状态","exclusive":"五类互斥","yTitle":"击打时机准确度 (%)","xTitle":"谱面等级","defaultAxis":"默认 80–100","minAccuracy":"最低准确度","maxAccuracy":"最高准确度","rangeError":"纵轴上限必须大于下限，且在 0–100% 内。","search":"Music ID 检索","exact":"精确匹配","searchPlaceholder":"例如：224 或 224,330","jitter":"对重合点添加微小视觉偏移（不改变真实数值）","exportPNG":"↓ 保存 PNG","exportCSV":"↓ 导出完整报告","exportHelp":"PNG 导出当前图表；完整报告包含当前文件的全部谱面记录（包括未游玩和未通关记录），不受筛选、准确度范围或 Failed 勾选状态影响，不包含比较文件。","kpiVisible":"图内可见点数","kpiVisibleSub":"适用纵轴范围","kpiTotal":"符合筛选的谱面","kpiTotalSub":"不受纵轴裁剪影响","kpiFC":"图内 FC + AB + FP","kpiFCSub":"含 AB 与 FP","kpiAB":"图内 AB + FP","kpiABSub":"包含 FP","kpiFP":"图内 FP","kpiFPSub":"Frame Perfect","kpiMedian":"图内准确度中位数","kpiMedianSub":"未按游玩次数加权","plotName":"谱面等级 × 击打时机准确度","plotSub":"每张谱面一个点","legendColors":" · 珊瑚红 / 白 / 紫 / 金 / 青","clipInitial":"与记录相关的数量在此显示","clipOut":"另有 {n} 张符合筛选的谱面在纵轴范围外","clipNone":"当前筛选无纵轴外的记录","details":"当前筛选的谱面明细","sortLevelDesc":"评级高 → 低","sortLevelAsc":"评级低 → 高","sortAccAsc":"准确度低 → 高","sortAccDesc":"准确度高 → 低","sortPlays":"游玩次数多 → 少","thMusic":"Music ID","thTitle":"歌名","thMode":"键位 · 难度","thLevel":"谱面等级","thAccuracy":"击打时机准确度","thStatus":"最高状态","thPlays":"游玩次数","tableInitial":"明细仅显示前 100 行。完整报告包含当前文件的全部谱面记录，不受筛选影响。","tableLimited":"表格仅列前 100 / {n} 行；完整报告包含当前文件的全部谱面记录，不受筛选影响。","tableAll":"表格显示当前筛选的全部 {n} 行；完整报告包含当前文件的全部谱面记录。","status_CLEAR":"Clear","status_FC":"Full Combo","status_AB":"All Brilliant","status_FP":"Frame Perfect","tipLevel":"谱面等级","tipAccuracy":"击打时机准确度","tipStatus":"成绩状态","tipPlays":"游玩次数","tipScore":"最高分","footnote":"数据来源：本地 save01 存档与内置官方小数评级及三语歌名。同一歌曲的不同谱面独立计点；准确度与 Clear/FC/AB/FP 标志可能来自不同次游玩。Frame Perfect 记录优先于 AB 显示。页面全部离线运行，不上传或修改存档。 Failed 为已游玩且准确度大于 0 的未通关谱面，默认隐藏。","emptyPlot":"当前筛选条件下没有可显示的谱面","canvasHeader":"DANMAKU KAGURA · 成绩分布","source":"来源","saveCount":"存档计数","analyzedAt":"分析时间","charts":"张谱面","levelFilter":"难度评级范围","integerRange":"整数 0–35","minLevel":"最低评级","maxLevel":"最高评级","levelHelp":"包含上下限；按官方小数评级筛选。","levelError":"请输入 0–35 的整数，且下限不得高于上限。","statistics":"统计数据","statisticsOpen":"中位数 · 点击查看全部统计","statsLocked":"统计窗口已打开。关闭该窗口后才能继续操作主页面。","focusStatistics":"返回统计窗口","popupBlocked":"暂时无法打开统计窗口，请等待当前操作完成后重试。","statsSnapshot":"当前筛选快照","statsScope":"仅统计打开窗口时图中可见的谱面，包括当前勾选的成就类别。","statsEmpty":"当前筛选没有可统计的谱面。","closeStatistics":"关闭统计窗口","statsMean":"平均值（Mean）","statsMeanHelp":"各谱面准确度的算术平均值，每张谱面权重相同。","statsMedian":"中位数（Median）","statsMedianHelp":"排序后的中间值；偶数项取中间两项的平均值。","statsDistinct":"去重中位数（Distinct Median）","statsDistinctHelp":"按保存的准确度数值去重后计算中位数，不按显示的小数位去重。","statsPerfect":"100% 比例（100% Rate）","statsPerfectHelp":"保存的准确度恰好为 100% 的谱面占比，不使用显示四舍五入后的值。","statsP10":"第 10 百分位（P10）","statsP10Help":"排序后在 (n−1) × 0.10 位置线性插值。","statsSD":"总体标准差（SD）","statsSDHelp":"分母为谱面数 n，单位为百分点；衡量准确度离散程度。","statsP90":"第 90 百分位（P90）","statsP90Help":"排序后在 (n−1) × 0.90 位置线性插值。","statsWeighted":"加权平均值（Weighted Mean）","weightNotes":"总判定数","weightPlays":"游玩次数","weightLevel":"难度评级","weightNotesHelp":"使用官方谱面总判定数作为权重。","weightPlaysHelp":"使用存档中的游玩次数，给各谱面保存的准确度加权；不是所有历史游玩的平均准确度。","weightLevelHelp":"使用官方小数评级作为权重。","weightedFormula":"Σ（准确度 × 权重）÷ Σ权重","weightMissing":"有 {n} 张谱面缺少有效正权重，无法完整计算。","weightSum":"权重合计","distinctCount":"不同准确度值","percentagePoints":"百分点","statsNone":"无","statsStatus":"成就","statsIDs":"Music ID","statsAccuracy":"准确度","statsLevel":"评级","statisticsError":"无法生成统计窗口，请关闭窗口后重试。","openSave":"加载存档","status_FAILED":"Failed","openReport":"加载报告","compareWith":"选择比较报告…","comparisonSelected":"比较对象","reportLoaded":"已加载报告","reportVerified":"已验证报告","reportLegacy":"旧版报告（无验证信息）","reportVersion":"报告版本","reportGenerated":"生成时间","working":"处理中…","reportFootnote":"当前散点图使用已载入报告中的谱面数据。统计仅计算图上可见的谱面。","exportUnavailable":"完整报告需在桌面版 Analyzer 中导出；此页面不包含完整记录，无法导出。","supportedDlc":"最新支持：DLC{dlc}","catalogWarningTitle":"检测到超出当前支持范围的存档内容","catalogWarning":"{source}（{name}）：存档中有 {n} 首已游玩歌曲不在当前 Analyzer 的曲目表内（支持至 DLC{dlc}），已从图表中忽略。这些歌曲可能来自更新的 DLC；请下载最新版 Analyzer 后重试。","catalogNewerWarning":"{source}（{name}）：此存档包含比当前 Analyzer 支持范围（至 DLC{dlc}）更新的游戏内容。有 {n} 首歌曲未显示在图表中。请下载最新版 Analyzer 后重试。"},"ja":{"loading":"ローカルセーブデータを読み込み中…","language":"言語","mode":"キー数","multi":"複数選択可","difficulty":"譜面難易度","status":"ベスト達成状況","exclusive":"5種類・重複なし","yTitle":"タップ精度 (%)","xTitle":"譜面レベル","defaultAxis":"初期値 80–100","minAccuracy":"精度の下限","maxAccuracy":"精度の上限","rangeError":"縦軸は 0～100% の範囲で、上限を下限より大きくしてください。","search":"Music ID 検索","exact":"完全一致","searchPlaceholder":"例：224 または 224,330","jitter":"重なった点をわずかにずらす（実数値は変更しません）","exportPNG":"↓ PNG 保存","exportCSV":"↓ 完全レポートを出力","exportHelp":"PNG は現在のグラフを出力します。完全レポートは現在のファイルの全譜面記録（未プレイ・未クリアを含む）を出力し、絞り込み・精度範囲・Failed の選択に影響されません。比較ファイルは含みません。","kpiVisible":"グラフ内の点数","kpiVisibleSub":"縦軸の表示範囲内","kpiTotal":"条件に合う譜面","kpiTotalSub":"縦軸の範囲外も含む","kpiFC":"FC + AB + FP","kpiFCSub":"AB・FP を含む","kpiAB":"AB + FP","kpiABSub":"FP を含む","kpiFP":"FP の譜面数","kpiFPSub":"Frame Perfect","kpiMedian":"精度の中央値","kpiMedianSub":"プレイ回数で重み付けしない","plotName":"譜面レベル × タップ精度","plotSub":"譜面につき 1 点","legendColors":" · コーラル / 白 / 紫 / 金 / 水色","clipInitial":"表示中の記録数","clipOut":"条件に一致する譜面のうち、{n} 件は縦軸の範囲外です","clipNone":"縦軸の範囲外にある記録はありません","details":"絞り込み結果の譜面一覧","sortLevelDesc":"レベルが高い順","sortLevelAsc":"レベルが低い順","sortAccAsc":"精度が低い順","sortAccDesc":"精度が高い順","sortPlays":"プレイ回数が多い順","thMusic":"Music ID","thTitle":"楽曲名","thMode":"キー数 · 難易度","thLevel":"譜面レベル","thAccuracy":"タップ精度","thStatus":"ベスト達成状況","thPlays":"プレイ回数","tableInitial":"一覧は先頭 100 件を表示します。完全レポートは絞り込みに関係なく現在のファイルの全譜面記録を含みます。","tableLimited":"先頭 100 / {n} 件を表示。完全レポートは絞り込みに関係なく現在のファイルの全譜面記録を含みます。","tableAll":"絞り込み結果の全 {n} 件を表示中。完全レポートは現在のファイルの全譜面記録を含みます。","status_CLEAR":"クリア","status_FC":"フルコンボ (FC)","status_AB":"オールブリリアント (AB)","status_FP":"フレームパーフェクト (FP)","tipLevel":"譜面レベル","tipAccuracy":"タップ精度","tipStatus":"達成状況","tipPlays":"プレイ回数","tipScore":"ハイスコア","footnote":"データソース：ローカルの save01 と 同梱の譜面レベル・日英中ローカライズ。同じ曲でもキー数・難易度ごとに独立した点として表示します。精度と Clear/FC/AB/FP フラグは別々のプレイに由来する可能性があります。FP は AB より優先表示されます。データの送信やセーブファイルの変更は行いません。 FAILED はプレイ済みかつ精度が 0 より大きい未クリア譜面で、初期状態では非表示です。","emptyPlot":"この条件で表示できる譜面はありません","canvasHeader":"DANMAKU KAGURA · 成績分布","source":"元ファイル","saveCount":"セーブ回数","analyzedAt":"生成日時","charts":"譜面","levelFilter":"譜面レベルの範囲","integerRange":"整数 0–35","minLevel":"レベルの下限","maxLevel":"レベルの上限","levelHelp":"上下限を含み、公式の小数レベルで絞り込みます。","levelError":"0～35 の整数で、下限が上限以下になるよう入力してください。","statistics":"統計","statisticsOpen":"中央値 · クリックして全統計を表示","statsLocked":"統計ウィンドウを開いています。閉じるとメイン画面を操作できます。","focusStatistics":"統計ウィンドウに戻る","popupBlocked":"統計ウィンドウを開けません。現在の操作が完了してから再度お試しください。","statsSnapshot":"現在の絞り込み結果","statsScope":"ウィンドウを開いた時点でグラフに表示されていた譜面を、選択中の達成状況も含めて集計します。","statsEmpty":"この条件で集計できる譜面はありません。","closeStatistics":"統計ウィンドウを閉じる","statsMean":"平均値（Mean）","statsMeanHelp":"各譜面の精度の算術平均。各譜面を等しい重みで扱います。","statsMedian":"中央値（Median）","statsMedianHelp":"並べ替えた中央の値。偶数件では中央の 2 値の平均です。","statsDistinct":"重複除外中央値（Distinct Median）","statsDistinctHelp":"保存された精度の値で重複を除いて計算。表示上の丸めは使いません。","statsPerfect":"100% 達成率（100% Rate）","statsPerfectHelp":"保存された精度が正確に 100% の譜面の割合。表示上の四捨五入は使いません。","statsP10":"第 10 百分位（P10）","statsP10Help":"昇順の (n−1) × 0.10 の位置で線形補間します。","statsSD":"母標準偏差（SD）","statsSDHelp":"分母は譜面数 n、単位はパーセントポイント。精度のばらつきを表します。","statsP90":"第 90 百分位（P90）","statsP90Help":"昇順の (n−1) × 0.90 の位置で線形補間します。","statsWeighted":"加重平均（Weighted Mean）","weightNotes":"総判定数","weightPlays":"プレイ回数","weightLevel":"譜面レベル","weightNotesHelp":"公式譜面の総判定数を重みとして使用します。","weightPlaysHelp":"保存された各譜面の精度をプレイ回数で重み付けします。全プレイの平均精度ではありません。","weightLevelHelp":"公式の小数レベルを重みとして使用します。","weightedFormula":"Σ（精度 × 重み）÷ Σ重み","weightMissing":"{n} 譜面に有効な正の重みがなく、全件を計算できません。","weightSum":"重みの合計","distinctCount":"異なる精度の値","percentagePoints":"ポイント","statsNone":"なし","statsStatus":"達成状況","statsIDs":"Music ID","statsAccuracy":"精度","statsLevel":"レベル","statisticsError":"統計ウィンドウを生成できませんでした。閉じてから再試行してください。","openSave":"セーブを読み込む","status_FAILED":"未クリア (FAILED)","openReport":"レポートを読み込む","compareWith":"比較対象を選択…","comparisonSelected":"比較対象","reportLoaded":"読み込んだレポート","reportVerified":"検証済みレポート","reportLegacy":"旧形式のレポート（検証情報なし）","reportVersion":"レポートのバージョン","reportGenerated":"作成日時","working":"処理中…","reportFootnote":"読み込んだレポートの譜面データを表示しています。統計の対象はグラフに表示されている譜面です。","exportUnavailable":"完全レポートはデスクトップ版 Analyzer から出力してください。このページには全記録が含まれていないため出力できません。","supportedDlc":"最新対応：DLC{dlc}","catalogWarningTitle":"対応範囲外のセーブ内容を検出しました","catalogWarning":"{source}（{name}）：セーブ内のプレイ済み楽曲 {n} 曲が現在の Analyzer の楽曲表（DLC{dlc} まで対応）にないため、グラフから除外しています。新しい DLC の楽曲である可能性があります。最新版の Analyzer をダウンロードして再度お試しください。","catalogNewerWarning":"{source}（{name}）：このセーブには現在の Analyzer の対応範囲（DLC{dlc} まで）より新しいゲームコンテンツが含まれます。{n} 曲をグラフに表示できませんでした。最新版の Analyzer をダウンロードして再度お試しください。"},"en":{"loading":"Loading local save data…","language":"Language","mode":"Key mode","multi":"Multi-select","difficulty":"Chart difficulty","status":"Best achievement","exclusive":"5 exclusive types","yTitle":"Note Accuracy (%)","xTitle":"Beat Map Level","defaultAxis":"Default 80–100","minAccuracy":"Minimum accuracy","maxAccuracy":"Maximum accuracy","rangeError":"The Y-axis maximum must exceed the minimum, and both must be within 0–100%.","search":"Music ID search","exact":"Exact match","searchPlaceholder":"e.g. 224 or 224,330","jitter":"Slightly offset overlapping points (does not change values)","exportPNG":"↓ Save PNG","exportCSV":"↓ Export full report","exportHelp":"PNG exports the current plot. The full report includes every chart record in the current file, including unplayed and uncleared records, regardless of filters, accuracy range, or Failed selection. The comparison file is not included.","kpiVisible":"Visible points","kpiVisibleSub":"Within the Y-axis range","kpiTotal":"Matched charts","kpiTotalSub":"Including those outside the Y-axis","kpiFC":"FC + AB + FP","kpiFCSub":"Includes AB and FP","kpiAB":"AB + FP","kpiABSub":"Includes FP","kpiFP":"FP charts","kpiFPSub":"Frame Perfect","kpiMedian":"Median note accuracy","kpiMedianSub":"Not weighted by play count","plotName":"Beat Map Level × Note Accuracy","plotSub":"One point per chart","legendColors":" · Coral / White / Purple / Gold / Cyan","clipInitial":"Matching record counts appear here","clipOut":"{n} matching charts are outside the Y-axis range","clipNone":"No matching charts outside the Y-axis range","details":"Filtered chart records","sortLevelDesc":"Level: high to low","sortLevelAsc":"Level: low to high","sortAccAsc":"Accuracy: low to high","sortAccDesc":"Accuracy: high to low","sortPlays":"Most played first","thMusic":"Music ID","thTitle":"Song title","thMode":"Keys · Difficulty","thLevel":"Beat Map Level","thAccuracy":"Note Accuracy","thStatus":"Best achievement","thPlays":"Play count","tableInitial":"The table shows the first 100 rows. The full report contains every chart record in the current file, regardless of filters.","tableLimited":"Showing first 100 / {n} rows. The full report contains every chart record in the current file, regardless of filters.","tableAll":"Showing all {n} filtered rows. The full report contains every chart record in the current file.","status_CLEAR":"Clear","status_FC":"Full Combo","status_AB":"All Brilliant","status_FP":"Frame Perfect","tipLevel":"Beat Map Level","tipAccuracy":"Note Accuracy","tipStatus":"Achievement","tipPlays":"Play count","tipScore":"High score","footnote":"Sources: local save01 data and bundled beat-map ratings and JP/ZH-CN/EN song titles. Different charts of the same song are separate points. Accuracy and the Clear/FC/AB/FP flags can originate from different plays; FP takes precedence over AB for display. All processing is offline: no save upload or modification. FAILED includes played, uncleared charts with accuracy above 0 and is hidden by default.","emptyPlot":"No charts match the current selection","canvasHeader":"DANMAKU KAGURA · PERFORMANCE DISTRIBUTION","source":"Source","saveCount":"Save counter","analyzedAt":"Generated","charts":"charts","levelFilter":"Difficulty rating range","integerRange":"Integers 0–35","minLevel":"Minimum rating","maxLevel":"Maximum rating","levelHelp":"Inclusive bounds, compared with the official decimal rating.","levelError":"Enter integers from 0 to 35, with the minimum no greater than the maximum.","statistics":"Statistics","statisticsOpen":"Median · Click for all statistics","statsLocked":"Statistics is open. Close that window to continue using the main page.","focusStatistics":"Return to statistics","popupBlocked":"The statistics window is unavailable. Finish the current operation and try again.","statsSnapshot":"Current filter snapshot","statsScope":"Includes only charts visible in the graph when this window opened, using the selected achievement categories.","statsEmpty":"No charts match the current selection.","closeStatistics":"Close statistics","statsMean":"Mean","statsMeanHelp":"Arithmetic mean of chart accuracy, with equal weight for each chart.","statsMedian":"Median","statsMedianHelp":"The middle sorted value; the average of the middle two for an even count.","statsDistinct":"Distinct Median","statsDistinctHelp":"Median after deduplicating saved accuracy values, before display rounding.","statsPerfect":"100% Rate","statsPerfectHelp":"Share of charts with saved accuracy exactly 100%, before display rounding.","statsP10":"P10","statsP10Help":"Linear interpolation at position (n−1) × 0.10 in sorted values.","statsSD":"Standard Deviation","statsSDHelp":"Population standard deviation: divisor n, in percentage points.","statsP90":"P90","statsP90Help":"Linear interpolation at position (n−1) × 0.90 in sorted values.","statsWeighted":"Weighted Mean","weightNotes":"Total judgments","weightPlays":"Play count","weightLevel":"Difficulty rating","weightNotesHelp":"Uses the official total judgment count of each chart as its weight.","weightPlaysHelp":"Weights each chart’s saved accuracy by its play count. This is not the average accuracy of all historical plays.","weightLevelHelp":"Uses the official decimal difficulty rating as the weight.","weightedFormula":"Σ (accuracy × weight) ÷ Σ weight","weightMissing":"{n} charts have no valid positive weight, so the full selection cannot be calculated.","weightSum":"Total weight","distinctCount":"Distinct accuracy values","percentagePoints":"pp","statsNone":"None","statsStatus":"Achievement","statsIDs":"Music ID","statsAccuracy":"Accuracy","statsLevel":"Rating","statisticsError":"The statistics window could not be generated. Close it and try again.","openSave":"Load Save","status_FAILED":"Failed","openReport":"Load Report","compareWith":"Compare with…","comparisonSelected":"Comparison file","reportLoaded":"Loaded report","reportVerified":"Verified report","reportLegacy":"Legacy report (no verification information)","reportVersion":"Report version","reportGenerated":"Generated","working":"Working…","reportFootnote":"The plot uses chart data from the loaded report. Statistics reflect the currently visible charts.","exportUnavailable":"Export the full report from the desktop Analyzer. This page does not contain the complete records, so report export is unavailable.","supportedDlc":"Latest supported: DLC{dlc}","catalogWarningTitle":"Save content outside the supported catalog detected","catalogWarning":"{source} ({name}): {n} played songs in this save are outside this Analyzer’s catalog (supported through DLC{dlc}) and have been omitted from the plot. They may come from later DLC. Please download the latest Analyzer and try again.","catalogNewerWarning":"{source} ({name}): this save contains newer game content than this Analyzer supports (through DLC{dlc}). {n} songs could not be shown in the plot. Please download the latest Analyzer and try again."}};
+
+// Both current and comparison inputs accept saves and exported reports.
+Object.assign(translations['zh-CN'],{openSource:'浏览文件…',compareWith:'比较…',loading:'正在加载文件…',sourceHelp:'打开 .sv 存档或 .csv 报告会重置筛选。「比较…」保留当前筛选。要前往存档目录，可先选「文件 → 复制存档目录路径」，再在文件选择框的地址栏粘贴。',saveFile:'存档文件'});
+Object.assign(translations.ja,{openSource:'ファイルを選択…',compareWith:'比較対象を選択…',loading:'ファイルを読み込み中…',sourceHelp:'.sv セーブと .csv レポートに対応しています。開くと絞り込みがリセットされ、比較では維持されます。セーブの場所を開くには、「ファイル → セーブフォルダーのパスをコピー」を選び、ファイル選択画面のアドレスバーに貼り付けてください。',saveFile:'セーブファイル'});
+Object.assign(translations.en,{openSource:'Browse files…',compareWith:'Compare with…',loading:'Loading file…',sourceHelp:'Open a .sv save or .csv report to reset filters. Compare with… keeps your filters. To find a save, choose File → Copy save folder path and paste it in the file picker’s address bar.',saveFile:'Save file'});
+
+// Comparison graph strings are kept separate from the statistics window strings.
+Object.assign(translations['zh-CN'],{closeComparison:'关闭对比'});
+Object.assign(translations.ja,{closeComparison:'比較を閉じる'});
+Object.assign(translations.en,{closeComparison:'Close comparison'});
+Object.assign(translations['zh-CN'],{comparisonOpacity:'对比点不透明度',comparisonOpacityHelp:'数值越高，对比点越明显。',comparisonVisible:'对比谱面：可见 {visible} / 符合筛选 {total}',seriesCurrent:'当前',seriesComparison:'对比',comparisonZeroOpacity:'对比点不透明度为 0%，可调高滑块显示。'});
+Object.assign(translations.ja,{comparisonOpacity:'比較点の不透明度',comparisonOpacityHelp:'値が高いほど比較点がはっきり表示されます。',comparisonVisible:'比較譜面：表示 {visible} / 条件一致 {total}',seriesCurrent:'現在',seriesComparison:'比較',comparisonZeroOpacity:'比較点の不透明度は 0% です。スライダーを上げると表示されます。'});
+Object.assign(translations.en,{comparisonOpacity:'Comparison opacity',comparisonOpacityHelp:'Higher values make comparison points more visible.',comparisonVisible:'Comparison charts: {visible} visible / {total} matched',seriesCurrent:'Current',seriesComparison:'Comparison',comparisonZeroOpacity:'Comparison opacity is 0%. Increase the slider to show the points.'});
+
+// Linked hover details use the same record identity in either direction.
+Object.assign(translations['zh-CN'],{linkedChart:'对应谱面',linkedMissing:'这份记录中没有对应谱面。',linkedFiltered:'位于当前筛选或坐标范围外，未绘制。',linkedTransparent:'对比点不透明度为 0%，未绘制。',linkedOverlap:'两份记录的点位完全重合。'});
+Object.assign(translations.ja,{linkedChart:'対応する譜面',linkedMissing:'この記録に対応する譜面はありません。',linkedFiltered:'現在の絞り込み・軸の範囲外のため非表示です。',linkedTransparent:'比較点の不透明度が 0% のため非表示です。',linkedOverlap:'両方の記録の点が重なっています。'});
+Object.assign(translations.en,{linkedChart:'Matching chart',linkedMissing:'No matching chart in this record.',linkedFiltered:'Outside the active filters or axis range; not plotted.',linkedTransparent:'Comparison opacity is 0%; not plotted.',linkedOverlap:'Both records occupy the same point.'});
+// File integrity, source provenance and catalogue coverage are independent signals.
+Object.assign(translations['zh-CN'],{
+ reportVerified:'完整性校验通过',reportLegacy:'旧版报告（完整性未验证）',reportOrigin:'记录来源',originSave:'存档',originLegacy:'旧版报告（来源未验证）',originUnknown:'未知，无法确认',integrityHelp:'完整性校验不代表来源真实性认证。',reportModified:'文件修改时间',reportGenerated:'记录的生成时间',noticeSource:'{source}（{name}）',
+ reportWarningTitle:'报告时间提示',timestampWarning:'文件修改时间与记录的生成时间不一致，报告可能被修改或并非原始真实导出。复制或解压也可能改变修改时间；该文件仍可读取。',sourceTimestampWarning:'保留的来源提示：先前源文件的修改时间与生成时间不一致，可能被修改或并非原始真实导出；复制或解压也可能导致此差异。此提示随重新导出保留，当前文件仍可读取。',
+ resultWarningTitle:'记录一致性提示',inconsistentFailedWarning:'有 {n} 条 Failed 记录缺少有效游玩次数或正准确度，已从散点图及统计中排除，仍保留在完整报告中。',
+ catalogWarningTitle:'Analyzer 曲目支持提示',catalogWarning:'此文件含当前 Analyzer 曲目表以外的已游玩歌曲，可能来自更新曲目或 MOD，不能据此确定游戏版本。存档或报告仍可读取，请升级 Analyzer（当前支持至 DLC{dlc}）以获得更新的曲目支持。',catalogNewerWarning:'检测到后续 DLC 的记录。本版曲库仅收录至 DLC{dlc}，后续 DLC 的新歌可能无法展示。存档或报告已正常读取，请下载最新版 Analyzer。',newerGeneratorWarning:'这份报告由 Analyzer v{generator} 导出，高于当前 v{current}。本版曲库支持至 DLC{dlc}，可能尚未收录后续 DLC 的歌曲。报告已正常读取，请更新 Analyzer 查看。',knownOmittedCount:'已识别但无法绘制的已游玩歌曲：{n} 首（按 Music ID 去重）。',unknownOmittedCount:'无法确定未绘制的已游玩歌曲数。',unseenSongs:'此数量不包含文件中没有保存的歌曲，不能用来判断是否还有其他缺失曲目。'
+});
+Object.assign(translations.ja,{
+ reportVerified:'整合性検証済み',reportLegacy:'旧形式レポート（整合性未検証）',reportOrigin:'記録の出所',originSave:'セーブ',originLegacy:'旧形式レポート（出所未検証）',originUnknown:'不明・確認できません',integrityHelp:'整合性の検証は出所の真正性を証明しません。',reportModified:'ファイル更新日時',reportGenerated:'記録された作成日時',noticeSource:'{source}（{name}）',
+ reportWarningTitle:'レポートの日時に関する注意',timestampWarning:'ファイルの更新日時が記録された作成日時と一致しません。変更された、または元の正規出力ではない可能性があります。コピーや展開でも更新日時は変わることがあります。このファイルは引き続き読み込めます。',sourceTimestampWarning:'引き継がれた出所の注意：以前の入力ファイルで更新日時と作成日時が一致しませんでした。変更や非正規出力の可能性のほか、コピー・展開でも差異が生じます。この注意は再出力後も保持され、現在のファイルは読み込めます。',
+ resultWarningTitle:'記録の整合性に関する注意',inconsistentFailedWarning:'Failed の記録 {n} 件に有効なプレイ回数または正の精度がないため、散布図と統計から除外しました。完全レポートには保持されています。',
+ catalogWarningTitle:'Analyzer の楽曲対応範囲',catalogWarning:'現在の Analyzer の楽曲表にないプレイ済み楽曲が含まれています。新しい楽曲や MOD の可能性があり、ゲームのバージョンは断定できません。セーブやレポートは読み込めます。Analyzer（現在は DLC{dlc} まで対応）を更新してください。',catalogNewerWarning:'後続 DLC の記録を検出しました。本版の楽曲表は DLC{dlc} までのため、それ以降の新曲は表示できない場合があります。セーブやレポートは正常に読み込まれています。最新版の Analyzer をダウンロードしてください。',newerGeneratorWarning:'このレポートは現在の v{current} より新しい Analyzer v{generator} で出力されています。本版の楽曲表は DLC{dlc} までのため、後続 DLC の曲が未収録の可能性があります。レポートは正常に読み込まれています。Analyzer を更新して確認してください。',knownOmittedCount:'確認できた非表示のプレイ済み楽曲：{n} 曲（Music ID の重複を除く）。',unknownOmittedCount:'非表示のプレイ済み楽曲数を確認できません。',unseenSongs:'ファイルに記録されていない楽曲はこの数に含まれず、ほかに欠けている楽曲があるかは判断できません。'
+});
+Object.assign(translations.en,{
+ reportVerified:'Integrity validated',reportLegacy:'Legacy report (integrity unverified)',reportOrigin:'Recorded origin',originSave:'Save',originLegacy:'Legacy report (origin unverified)',originUnknown:'Unknown; cannot be established',integrityHelp:'Integrity validation does not authenticate the report’s origin.',reportModified:'File modified time',reportGenerated:'Recorded generation time',noticeSource:'{source} ({name})',
+ reportWarningTitle:'Report timestamp notice',timestampWarning:'The file’s modified time differs from its recorded generation time. The report may have been altered or may not be a genuine original export. Copying or extracting files can also change the modified time. The file remains readable.',sourceTimestampWarning:'Retained source alert: an earlier input file had a modified/generation time mismatch. That source may have been altered or non-genuine; copying or extraction can also explain the difference. This alert is preserved after re-export. The current file remains readable.',
+ resultWarningTitle:'Record consistency notice',inconsistentFailedWarning:'{n} Failed records lack a valid play count or positive accuracy. They are excluded from the scatter plot and statistics but retained in the full report.',
+ catalogWarningTitle:'Analyzer song support notice',catalogWarning:'This file contains played songs outside this Analyzer’s catalog. They may be newer songs or mods; this does not establish the game version. The save or report remains readable. Upgrade Analyzer (currently supported through DLC{dlc}) for newer song support.',catalogNewerWarning:'Records from later DLC were detected. This Analyzer’s catalog covers only through DLC{dlc}, so newer DLC songs may not be displayed. The save or report was read successfully. Please download the latest Analyzer.',newerGeneratorWarning:'This report was exported by Analyzer v{generator}, newer than the running v{current}. This catalog supports through DLC{dlc} and may not yet include songs from later DLC. The report was read successfully. Update Analyzer to view them.',knownOmittedCount:'Known played songs omitted from the plot: {n} (unique Music IDs).',unknownOmittedCount:'The number of omitted played songs cannot be determined.',unseenSongs:'Songs absent from the file are not included in this count; it cannot establish whether other songs are missing.'
+});
+Object.assign(translations['zh-CN'],{newerGeneratorUnknownWarning:'这份报告由更新版本的 Analyzer 导出。本版曲库支持至 DLC{dlc}，可能尚未收录后续 DLC 的歌曲。报告已正常读取，请更新 Analyzer 查看。',statsPerfectHelp:'按游戏容差归一化后的准确度恰好为 100% 的谱面占比，不使用显示四舍五入；AB／FP 标志独立，不用于判定此比例。'});
+Object.assign(translations.ja,{newerGeneratorUnknownWarning:'このレポートは新しい Analyzer で出力されています。本版の楽曲表は DLC{dlc} までのため、後続 DLC の曲が未収録の可能性があります。レポートは正常に読み込まれています。Analyzer を更新してください。',statsPerfectHelp:'ゲームの許容誤差を適用した精度が正確に 100% の譜面の割合です。表示上の丸めは使わず、AB・FP フラグとは独立に判定します。'});
+Object.assign(translations.en,{newerGeneratorUnknownWarning:'This report was exported by a newer Analyzer. This catalog supports through DLC{dlc} and may not yet include songs from later DLC. The report was read successfully. Please update Analyzer.',statsPerfectHelp:'Share of charts with accuracy exactly 100% after applying the game’s tolerance, before display rounding. AB/FP flags do not determine this rate.'});
+Object.assign(translations['zh-CN'],{
+ validationTitle:'文件校验',validationActive:'当前显示的文件',validationNoComparison:'尚未选择比较文件',validationSaveValid:'有效 · 存档解析成功',validationReportValid:'有效 · 报告完整性已验证',validationLegacyUnverified:'未验证 · 旧版报告缺少完整性校验信息',validationTimeFailed:'时间校验未通过 · 当前文件需注意',validationSourceCaution:'需注意 · 保留的来源历史提示',validationContentVerified:'内容完整性校验通过。',validationContentUnverified:'内容完整性尚未验证。',validationAttempt:'此次载入未采用',validationRetained:'上方显示的文件和数据仍保留。',validationNoDataFromAttempt:'尚未载入比较数据；此尝试未改变当前数据。',validationInvalidIntegrity:'无效 · 报告内容完整性校验未通过',validationInvalidReport:'无效 · 报告结构或记录不符合要求',validationInvalidSave:'无效 · 存档校验未通过',validationUnsupported:'未验证 · 格式不受支持，请更新 Analyzer 或选择受支持的文件',validationReadFailure:'未验证 · 无法读取文件，未完成校验',validationSizeFailure:'未验证 · 文件大小或类型超出支持范围',validationAssetFailure:'未验证 · 无法读取所需曲库数据',validationIncomplete:'未验证 · 未能完成文件校验',validationClearAttempt:'清除此载入尝试',legacySchemaWarning:'已识别旧版 v{version} 格式；生成程序、确切版本、生成时间与完整性均未验证。',legacyFieldsWarning:'此旧版格式未记录总判定数或 FP 标志。总判定数保持未知；缺少的语种歌名使用本地曲库。',recordStructureWarning:'有 {n} 条谱面记录结构异常；完整报告中缺失的字段保持未知。',missingCountsWarning:'有 {n} 张可显示谱面缺少官方总判定数，仍保留散点；包含这些谱面的总判定数加权平均无法计算。',missingCountExamples:'缺少总判定数的示例：{examples}'
+});
+Object.assign(translations.ja,{
+ validationTitle:'ファイル検証',validationActive:'現在表示しているファイル',validationNoComparison:'比較ファイルは未選択です',validationSaveValid:'有効 · セーブの解析に成功',validationReportValid:'有効 · レポートの整合性を検証済み',validationLegacyUnverified:'未検証 · 旧形式レポートに整合性検証情報がありません',validationTimeFailed:'日時検証に不合格 · 現在のファイルに注意',validationSourceCaution:'注意 · 引き継がれた出所の履歴',validationContentVerified:'内容の整合性は検証済みです。',validationContentUnverified:'内容の整合性は未検証です。',validationAttempt:'今回の読み込みは未採用',validationRetained:'上に表示されているファイルとデータを保持しています。',validationNoDataFromAttempt:'比較データは未読み込みです。この試行で現在のデータは変わりません。',validationInvalidIntegrity:'無効 · レポート内容の整合性検証に失敗',validationInvalidReport:'無効 · レポートの構造または記録が要件を満たしていません',validationInvalidSave:'無効 · セーブ検証に失敗',validationUnsupported:'未検証 · 非対応の形式です。Analyzer を更新するか、対応ファイルを選択してください',validationReadFailure:'未検証 · ファイルを読み取れず、検証を完了できません',validationSizeFailure:'未検証 · ファイルのサイズまたは種類が対応範囲外です',validationAssetFailure:'未検証 · 必要な楽曲データを読み取れません',validationIncomplete:'未検証 · ファイル検証を完了できません',validationClearAttempt:'この読み込み試行を消去',legacySchemaWarning:'旧形式 v{version} を認識しました。生成プログラム・正確なバージョン・作成日時・整合性は未検証です。',legacyFieldsWarning:'この旧形式には総判定数や FP フラグが記録されていません。総判定数は不明のままで、欠けた言語の曲名にはローカル楽曲表を使います。',recordStructureWarning:'譜面記録 {n} 件の構造が想定外です。完全レポート内の取得できない項目は不明のままです。',missingCountsWarning:'表示可能な {n} 譜面に公式の総判定数がありません。点は保持しますが、これらを含む総判定数での加重平均は算出できません。',missingCountExamples:'総判定数がない例：{examples}'
+});
+Object.assign(translations.en,{
+ validationTitle:'File validation',validationActive:'Currently displayed file',validationNoComparison:'No comparison file selected',validationSaveValid:'Valid · Save decoded successfully',validationReportValid:'Valid · Report integrity verified',validationLegacyUnverified:'Unverified · Legacy report has no integrity validation',validationTimeFailed:'Timestamp check failed · Current file needs attention',validationSourceCaution:'Caution · Retained source-history alert',validationContentVerified:'Content integrity verified.',validationContentUnverified:'Content integrity remains unverified.',validationAttempt:'Load attempt not applied',validationRetained:'The displayed file and data above are retained.',validationNoDataFromAttempt:'No comparison data is loaded; this attempt did not change the current data.',validationInvalidIntegrity:'Invalid · Report content integrity check failed',validationInvalidReport:'Invalid · Report structure or records failed validation',validationInvalidSave:'Invalid · Save validation failed',validationUnsupported:'Unverified · Unsupported format; update Analyzer or choose a supported file',validationReadFailure:'Unverified · The file could not be read; validation was not completed',validationSizeFailure:'Unverified · File size or type is outside supported limits',validationAssetFailure:'Unverified · Required catalog data could not be read',validationIncomplete:'Unverified · File validation could not be completed',validationClearAttempt:'Clear this load attempt',legacySchemaWarning:'Legacy v{version} schema recognized; generator, exact version, generation time, and integrity are unverified.',legacyFieldsWarning:'This legacy format did not record total judgment counts or FP flags. Note counts remain unavailable; missing language titles use the local catalog.',recordStructureWarning:'{n} chart record(s) have an unexpected structure; unavailable fields remain unknown in the full report.',missingCountsWarning:'{n} eligible chart(s) lack official total judgment counts. Their points are retained; note-weighted means including them are unavailable.',missingCountExamples:'Missing judgment counts, for example: {examples}'
+});
+// A readable report can fail its own integrity check; source history remains separate.
+Object.assign(translations['zh-CN'],{
+ betaFilenameLead:'BETA 提示：源存档文件名表明它可能来自测试版。',betaSourceLead:'BETA 提示：此文件保留了测试版存档来源提示。',validationSaveValid:'有效 · 已识别 DanKaguPL 成绩存档',validationSaveChecks:'存档结构与校验和已验证。',validationReportFailed:'校验未通过 · CSV 仍已载入，内容可能被修改或损坏',validationSourceIntegrity:'需注意 · 来源报告曾未通过完整性校验',validationReportUnverified:'未验证 · 无法确认报告内容完整性',reportFailed:'完整性校验未通过',reportWarningTitle:'报告校验与来源提示',integrityFailedWarning:'当前 CSV 的完整性校验未通过，内容可能被修改或损坏。可解析的记录仍已载入；请核对数据来源。',sourceIntegrityWarning:'保留的来源提示：先前来源报告未通过完整性校验，内容可能被修改或损坏。重新导出的完整性校验不能消除此来源历史提示。',validationWrongKind:'已识别非成绩存档 · 此 save02 文件的结构与校验和通过，但不包含所需谱面成绩。请在同一文件夹选择 {save}。',validationScoreFile:'save01 成绩存档',betaFilenameWarning:'BETA 提示：源存档文件名表明它可能来自测试版。本版曲库仅支持至 DLC{dlc}，测试版中的后续 DLC 或新增歌曲可能无法展示。文件仍已读取，请下载最新版 Analyzer 查看。',betaSourceWarning:'BETA 提示：此文件保留了测试版存档来源提示。本版曲库仅支持至 DLC{dlc}，测试版中的后续 DLC 或新增歌曲可能无法展示。文件仍已读取，请下载最新版 Analyzer 查看。'
+});
+Object.assign(translations.ja,{
+ betaFilenameLead:'BETA の注意：元セーブのファイル名はベータ版由来である可能性を示しています。',betaSourceLead:'BETA の注意：ベータ版セーブ由来という情報がこのファイルに保持されています。',validationSaveValid:'有効 · DanKaguPL の成績セーブを認識',validationSaveChecks:'セーブの構造とチェックサムを検証済みです。',validationReportFailed:'検証に失敗 · CSV は読み込み済みですが、変更・破損の可能性があります',validationSourceIntegrity:'注意 · 元レポートの整合性検証に失敗した履歴あり',validationReportUnverified:'未検証 · レポート内容の整合性を確認できません',reportFailed:'整合性検証に失敗',reportWarningTitle:'レポートの検証と出所に関する注意',integrityFailedWarning:'現在の CSV の整合性検証に失敗しました。内容が変更・破損している可能性があります。解析できる記録は読み込まれています。データの出所を確認してください。',sourceIntegrityWarning:'引き継がれた出所の注意：以前の元レポートは整合性検証に失敗し、変更・破損の可能性があります。再出力したファイルの整合性が検証されても、この履歴は解消されません。',validationWrongKind:'成績以外のセーブを認識 · この save02 の構造とチェックサムは検証済みですが、必要な譜面成績を含みません。同じフォルダーの {save} を選択してください。',validationScoreFile:'save01 成績セーブ',betaFilenameWarning:'BETA の注意：元セーブのファイル名はベータ版由来である可能性を示しています。本版の楽曲表は DLC{dlc} までのため、ベータ版の後続 DLC や新曲は表示できない場合があります。ファイルは読み込まれています。最新版の Analyzer をダウンロードしてください。',betaSourceWarning:'BETA の注意：ベータ版セーブ由来という情報がこのファイルに保持されています。本版の楽曲表は DLC{dlc} までのため、ベータ版の後続 DLC や新曲は表示できない場合があります。ファイルは読み込まれています。最新版の Analyzer をダウンロードしてください。'
+});
+Object.assign(translations.en,{
+ betaFilenameLead:'BETA notice: the source save’s filename suggests it may come from a beta build.',betaSourceLead:'BETA notice: this file retains a beta-save source indication.',validationSaveValid:'Valid · DanKaguPL score save recognized',validationSaveChecks:'Save structure and checksum validated.',validationReportFailed:'Integrity check failed · CSV is loaded; its contents may have been modified or damaged',validationSourceIntegrity:'Caution · A source report failed integrity validation',validationReportUnverified:'Unverified · Report content integrity cannot be established',reportFailed:'Integrity check failed',reportWarningTitle:'Report validation and source notices',integrityFailedWarning:'This CSV failed its integrity check; its contents may have been modified or damaged. Readable records are still loaded. Check the source of the data.',sourceIntegrityWarning:'Retained source alert: an earlier source report failed integrity validation and may have been modified or damaged. Validating a new export does not remove this source history.',validationWrongKind:'Non-score save recognized · This save02 file passed structure and checksum validation but does not contain the required chart scores. Select {save} in the same folder.',validationScoreFile:'the save01 score save',betaFilenameWarning:'BETA notice: the source save’s filename suggests it may come from a beta build. This catalog supports only through DLC{dlc}; later DLC or new songs in the beta may not be displayed. The file is loaded. Please download the latest Analyzer.',betaSourceWarning:'BETA notice: this file retains a beta-save source indication. This catalog supports only through DLC{dlc}; later DLC or new songs in the beta may not be displayed. The file is loaded. Please download the latest Analyzer.'
+});
+let language='zh-CN';
+let statsSession=null;
+Object.assign(translations["en"],{"openSource": "Open save or report…", "compareWith": "Compare with…", "sourceHelp": "Open a file to start a new chart. Compare with… keeps your filters. CSV reports are read in your browser. Sending a save to the private reader requires your confirmation.", "exportCSV": "Download original CSV", "exportHelp": "Download the current CSV exactly as opened, including rows outside these filters. Save PNG downloads the chart shown here.", "exportUnavailable": "For a full CSV, open this save in the Windows app and choose Export full report. Save PNG downloads the chart shown here.", "reportFootnote": "The chart uses the rows, ratings and note counts supplied in the report. Statistics use the points visible with the current filters.", "footnote": "The chart uses the score data returned by the save reader. Statistics use the points visible with the current filters.", "webStructure": "CSV structure checked", "webStamp": "Use the Windows app to verify the report stamp and file timestamps.", "webUnavailable": "Save reader unavailable. You can use the Windows app or open an exported CSV here.", "webEngine": "Could not start the browser’s report reader. Reload this page in an up-to-date browser.", "webSize": "Select a nonempty save of up to 4 MiB.", "tableInitial": "Chart details display up to 100 rows.", "tableLimited": "Showing the first 100 of {n} matching charts.", "tableAll": "Showing all {n} matching charts."});
+Object.assign(translations["zh-CN"],{"openSource": "打开存档或报告…", "compareWith": "比较…", "sourceHelp": "打开文件会重置筛选。「比较…」保留当前筛选。CSV 在浏览器内读取；发送存档至专用服务前，会先征得你的同意。", "exportCSV": "下载原始 CSV", "exportHelp": "下载当前打开的原始 CSV，包含筛选范围外的记录。「保存 PNG」会导出当前散点图。", "exportUnavailable": "如需完整 CSV，请使用 Windows 版打开此存档并选择「导出完整报告」。「保存 PNG」会导出当前散点图。", "reportFootnote": "图表使用报告内的成绩、评级和判定数。统计只计算当前筛选后可见的点。", "footnote": "图表使用存档解析服务返回的成绩。统计只计算当前筛选后可见的点。", "webStructure": "CSV 结构检查通过", "webStamp": "可使用 Windows 版进一步校验报告标记和文件时间。", "webUnavailable": "暂时无法使用存档解析服务。可以使用 Windows 版，或在这里打开已导出的 CSV。", "webEngine": "浏览器无法启动报告读取器。请使用最新版浏览器重新加载。", "webSize": "请选择非空且不超过 4 MiB 的存档。", "tableInitial": "最多显示 100 行谱面明细。", "tableLimited": "当前筛选有 {n} 张谱面，表格显示前 100 张。", "tableAll": "表格显示全部 {n} 张符合筛选条件的谱面。"});
+Object.assign(translations["ja"],{"openSource": "セーブまたはレポートを開く…", "compareWith": "比較対象を選択…", "sourceHelp": "ファイルを開くと絞り込みをリセットし、比較では維持します。CSV はブラウザー内で読み込みます。セーブを専用サービスに送る際は確認画面が表示されます。", "exportCSV": "元の CSV をダウンロード", "exportHelp": "現在開いている元の CSV を全行含めてダウンロードします。「PNG を保存」は現在の散布図を保存します。", "exportUnavailable": "完全な CSV を作成するには、Windows 版でこのセーブを開き、「完全なレポートを出力」を選んでください。現在の散布図は PNG 形式で保存できます。", "reportFootnote": "レポート内の成績、レベル、判定数を使用します。統計は現在表示されている点を対象とします。", "footnote": "セーブ解析サービスから返された成績を使用します。統計は現在表示されている点を対象とします。", "webStructure": "CSV の構造を確認済み", "webStamp": "レポートの検証スタンプとファイルの時刻は Windows 版で検証できます。", "webUnavailable": "セーブ解析サービスを利用できません。Windows 版を使うか、出力済みの CSV をここで開いてください。", "webEngine": "レポートを読み込めません。最新のブラウザーでこのページを再読み込みしてください。", "webSize": "空ではない 4 MiB 以下のセーブを選んでください。", "tableInitial": "譜面の詳細は最大 100 件まで表示します。", "tableLimited": "条件に一致した {n} 譜面のうち先頭 100 件を表示しています。", "tableAll": "条件に一致した {n} 譜面をすべて表示しています。"});
+Object.assign(translations.en,{webMissingRating:'Played songs omitted because the CSV has no rating for their recorded charts: {n}.'});
+Object.assign(translations['zh-CN'],{webMissingRating:'有 {n} 首已玩歌曲的记录缺少谱面评级，相关成绩无法绘图。'});
+Object.assign(translations.ja,{webMissingRating:'CSV に譜面レベルがないため、記録を図に表示できないプレイ済み楽曲は {n} 曲です。'});
+const tr=(key)=>translations[language]?.[key]||translations['zh-CN'][key]||key;
+const selectionStatus=(code,locale=language)=>locale==='ja'?code:translations[locale]['status_'+code];
+const transNum=(key,n)=>tr(key).replaceAll('{n}',String(n));
+const songTitle=(r)=>({ja:r.title_ja,'zh-CN':r.title_zh_cn,en:r.title_en}[language]||'—');
+function applyLanguage(syncNative=true){
+ if(statsSession)return;
+ language=$('languageSelect').value;
+ document.documentElement.lang=language;
+ $('languageSelect').setAttribute('aria-label',tr('language'));
+ $('languageSelect').parentElement.title=tr('language');
+ document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
+ document.querySelectorAll('[data-i18n-placeholder]').forEach(el=>el.placeholder=tr(el.dataset.i18nPlaceholder));
+ for(const input of document.querySelectorAll('input[data-filter="status"]'))input.nextElementSibling.textContent=selectionStatus(input.value);
+ $('meta').textContent=sourceDescription(true);
+ if(meta.report)$('footnote').textContent=tr('reportFootnote');
+ tip.style.display='none';
+ update();
+ renderReportProvenance();renderComparison();renderAppInfo();renderCatalogWarnings();renderExportAvailability();renderValidationPanel();renderPayloadWarnings();renderDesktopStatus();
+ if(window.analyzerWeb&&syncNative!==false)window.analyzerWeb.setLanguage(language).catch(()=>{});
+}
+const state={filtered:[],shown:[],comparisonFiltered:[],comparisonShown:[],comparisonOpacity:40,hover:null,plotted:[],axis:[80,100],levelRange:[0,35],xmin:0,xmax:35,filters:null};
+let debounce=0;
+const fmt=(n,d=2)=>Number(n).toFixed(d);
+const fmtInt=n=>n===null||n===undefined?'—':Number(n).toLocaleString('en-US');
+function displayLevel(raw){
+ const value=Math.fround(raw),level=Math.floor(value),fraction=value-level;
+ if(level<=25)return String(level);
+ // Game display uses MusicLevel as a 32-bit float and strict thresholds.
+ if(level+1<31&&fraction>Math.fround(.89))return String(level+1);
+ return String(level)+(fraction>Math.fround(.49)?'+':'');
+}
+function selected(group){return new Set([...document.querySelectorAll(`input[data-filter="${group}"]:checked`)].map(n=>n.value));}
+function currentRange(){return ['minY','maxY'].map(id=>$(id).value.trim()===''?NaN:Number($(id).value));}
+function currentLevels(){return ['minLevel','maxLevel'].map(id=>/^\d+$/.test($(id).value)?Number($(id).value):NaN);}
+function median(values){if(!values.length)return null;let s=values.slice().sort((a,b)=>a-b);let m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+function selectionText(){
+ const modes=[...selected('mode')].sort().join('+')||'NONE';
+ const diffs=[...selected('difficulty')].join('/')||'NONE';
+ return `${modes} · ${diffs}`;
+}
+function filteredRows(rows){
+ const filters=state.filters;
+ if(!filters)return [];
+ const modes=new Set(filters.modes),diffs=new Set(filters.diffs),statuses=new Set(filters.statuses),q=filters.q;
+ const searchIDs=(q&&/^[\d\s,，;；]+$/.test(q))?new Set((q.match(/\d+/g)||[]).map(Number)):null;
+ const [minLevel,maxLevel]=state.levelRange;
+ return rows.filter(r=>modes.has(r.mode)&&diffs.has(r.difficulty)&&statuses.has(r.status)&&r.level>=minLevel&&r.level<=maxLevel&&(!q||(searchIDs&&searchIDs.has(r.music_id))));
+}
+function rowsWithinAxis(rows){
+ const [min,max]=state.axis;
+ return rows.filter(r=>r.accuracy>=min-1e-8&&r.accuracy<=max+1e-8);
+}
+function updateComparisonRows(){
+ state.comparisonFiltered=filteredRows(comparison?.rows||[]);
+ state.comparisonShown=rowsWithinAxis(state.comparisonFiltered);
+}
+function update(){
+ if(statsSession)return;
+ clearHover();
+ const modes=selected('mode'), diffs=selected('difficulty'), statuses=selected('status');
+ const q=$('searchID').value.trim();
+ const [min,max]=currentRange();
+ const valid=Number.isFinite(min)&&Number.isFinite(max)&&min>=0&&max<=100&&min<max;
+ $('rangeError').style.display=valid?'none':'block';
+ const [minLevel,maxLevel]=currentLevels();
+ const levelValid=Number.isInteger(minLevel)&&Number.isInteger(maxLevel)&&minLevel>=0&&maxLevel<=35&&minLevel<=maxLevel;
+ $('levelError').style.display=levelValid?'none':'block';
+ ['minLevel','maxLevel'].forEach(id=>$(id).setAttribute('aria-invalid',String(!levelValid)));
+ if(!valid||!levelValid)return;
+ state.axis=[min,max];
+ state.levelRange=[minLevel,maxLevel];
+ state.filters={modes:[...modes],diffs:[...diffs],statuses:[...statuses],q};
+ state.filtered=filteredRows(records);
+ state.shown=rowsWithinAxis(state.filtered);
+ updateComparisonRows();
+ state.xmin=minLevel===maxLevel?Math.max(0,minLevel-.5):minLevel;
+ state.xmax=minLevel===maxLevel?Math.min(35,maxLevel+.5):maxLevel;
+ const shown=state.shown, total=state.filtered.length;
+ const fc=shown.filter(r=>r.status==='FC').length;
+ const ab=shown.filter(r=>r.status==='AB').length;
+ const fp=shown.filter(r=>r.status==='FP').length;
+ const cr=shown.filter(r=>r.status==='CLEAR').length;
+ const failedCount=shown.filter(r=>r.status==='FAILED').length;
+ $('kpiVisible').textContent=fmtInt(shown.length);
+ $('kpiTotal').textContent=fmtInt(total);
+ $('kpiFC').textContent=fmtInt(fc+ab+fp);
+ $('kpiAB').textContent=fmtInt(ab+fp);
+ $('kpiFP').textContent=fmtInt(fp);
+ const med=median(shown.map(r=>r.accuracy));
+ $('kpiMedian').textContent=med===null?'—':fmt(med)+'%';
+ $('kpiVisibleSub').textContent=`${fmt(min)}–${fmt(max)}%`;
+ $('legendCounts').textContent=`FAILED ${failedCount} · CLEAR ${cr} · FC ${fc} · AB ${ab} · FP ${fp}`;
+ const hidden=total-shown.length;
+ $('clipNote').textContent=hidden>0?transNum('clipOut',hidden):tr('clipNone');
+ $('subtitle').textContent=selectionText()+' · '+tr('plotSub');
+ [...document.querySelectorAll('button[data-range]')].forEach(b=>b.classList.toggle('active',b.dataset.range===`${min},${max}`));
+ draw(); renderTable();renderComparison();
+}
+function numberSequence(min,max,base){const v=[];let n=Math.ceil((min-1e-8)/base)*base;for(let i=0;i<200&&n<=max+1e-8;i++,n+=base) v.push(n);return v;}
+function yStep(span){const choices=[.1,.25,.5,1,2,2.5,5,10,20,25,50];return choices.find(c=>c>=span/7-1e-10)||50;}
+function draw(){
+ if(statsSession)return;
+ clearHover();
+ const W=canvas.clientWidth||1080, H=canvas.clientHeight||615;
+ const dpr=Math.min(2,window.devicePixelRatio||1);
+ if(canvas.width!==Math.round(W*dpr)||canvas.height!==Math.round(H*dpr)){
+    canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
+ }
+ if(hoverCanvas.width!==canvas.width)hoverCanvas.width=canvas.width;
+ if(hoverCanvas.height!==canvas.height)hoverCanvas.height=canvas.height;
+ hoverCtx.setTransform(dpr,0,0,dpr,0,0);
+ if(comparison){
+  if(currentMarkerMask.width!==canvas.width)currentMarkerMask.width=canvas.width;
+  if(currentMarkerMask.height!==canvas.height)currentMarkerMask.height=canvas.height;
+  maskCtx.setTransform(dpr,0,0,dpr,0,0);maskCtx.clearRect(0,0,W,H);
+ }
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+ ctx.fillStyle='#0e1423';ctx.fillRect(0,0,W,H);
+ const narrow=W<590;
+ const g={x0:narrow?61:84,y0:72,x1:W-24,y1:H-(comparison?90:67)};
+ const markers=Object.entries(palette);
+ const legendPositions=[];
+ let legendX=g.x0,legendY=49;
+ for(const [label,color] of markers){
+  const width=label==='FAILED'?99:label==='CLEAR'?78:52;
+  if(legendX>g.x0&&legendX+width>g.x1){legendX=g.x0;legendY+=20;}
+  legendPositions.push({label,color,x:legendX,y:legendY});legendX+=width;
+ }
+ g.y0=legendY+23;
+ const [ymin,ymax]=state.axis, xmin=state.xmin, xmax=state.xmax;
+ const sx=x=>g.x0+((x-xmin)/(xmax-xmin))*(g.x1-g.x0);
+ const sy=y=>g.y1-((y-ymin)/(ymax-ymin))*(g.y1-g.y0);
+ const text=(txt,x,y,opts={})=>{
+   ctx.fillStyle=opts.color||'#aebad4';ctx.font=opts.font||'12px "Segoe UI",sans-serif';
+   ctx.textAlign=opts.align||'left';ctx.fillText(txt,x,y);
+ };
+ text(tr('canvasHeader'),g.x0,25,{font:'bold 11px "Segoe UI", sans-serif',color:'#9aa9c8'});
+ // A dedicated wrapping legend row stays legible in both the app and PNG exports.
+ for(const marker of legendPositions){
+  ctx.fillStyle=marker.color;ctx.strokeStyle='#252437';ctx.lineWidth=1.3;
+  ctx.beginPath();ctx.arc(marker.x,marker.y-4,5,0,Math.PI*2);ctx.fill();ctx.stroke();
+  text(marker.label,marker.x+10,marker.y,{font:'bold 10px "Segoe UI",sans-serif',color:'#cfd8e9'});
+ }
+ // Horizontal gridlines + ticks
+ const step=yStep(ymax-ymin);
+ ctx.lineWidth=.8;
+ for(const y of numberSequence(ymin,ymax,step)){
+   const yy=sy(y);ctx.strokeStyle='#344057';ctx.beginPath();ctx.moveTo(g.x0,yy);ctx.lineTo(g.x1,yy);ctx.stroke();
+   text(fmt(y)+'%',g.x0-13,yy+4,{align:'right',font:narrow?'10px "Segoe UI"':'11px "Segoe UI"'});
+ }
+ if(!numberSequence(ymin,ymax,step).some(y=>Math.abs(ymax-y)<.0001)){
+   text(fmt(ymax)+'%',g.x0-13,g.y0+4,{align:'right',font:'11px "Segoe UI"'});
+ }
+ const xstep=[1,2,5].find(v=>v>=(xmax-xmin)/8)||5;
+ const xticks=numberSequence(xmin,xmax,xstep);
+ for(const bound of state.levelRange)if(!xticks.includes(bound))xticks.push(bound);
+ for(const x of xticks){
+   const xx=sx(x);ctx.strokeStyle='#303951';ctx.beginPath();ctx.moveTo(xx,g.y0);ctx.lineTo(xx,g.y1);ctx.stroke();
+   text(String(x),xx,g.y1+22,{align:'center',font:'11px "Segoe UI"'});
+ }
+ ctx.strokeStyle='#64718c';ctx.lineWidth=1.0;ctx.strokeRect(g.x0,g.y0,g.x1-g.x0,g.y1-g.y0);
+ text(tr('xTitle'),(g.x0+g.x1)/2,H-20,{align:'center',color:'#bcc6de',font:narrow?'10px "Segoe UI"':'11px "Segoe UI"'});
+ ctx.save();ctx.translate(18,(g.y0+g.y1)/2);ctx.rotate(-Math.PI/2);
+ text(tr('yTitle'),0,0,{align:'center',color:'#bcc6de',font:'11px "Segoe UI"'});ctx.restore();
+ const ranks={FAILED:0,CLEAR:1,FC:2,AB:3,FP:4};
+ const order=rows=>rows.slice().sort((a,b)=>ranks[a.status]-ranks[b.status]);
+ const jitter=$('jitter').checked;
+ const coords=[];
+ function drawSeries(rows,series){
+  const opacity=series==='comparison'?state.comparisonOpacity/100:1;
+  if(opacity<=0)return;
+  for(const r of order(rows)){
+   const h=((r.music_id*1919)^(r.chart_id*7561))>>>0;
+   const dx=jitter?((h%17)-8)*.42:0;
+   const dy=jitter?(((h>>>9)%17)-8)*.30:0;
+   const x=Math.max(g.x0+5,Math.min(g.x1-5,sx(r.level)+dx)),y=sy(r.accuracy)+dy;
+   // Bound edge markers without changing their recorded values.
+   const yy=Math.max(g.y0+4,Math.min(g.y1-4,y));
+   const radius=r.status==='FP'?5.1:r.status==='AB'?4.7:r.status==='FC'?4.35:4.1;
+   ctx.fillStyle=palette[r.status];ctx.globalAlpha=comparison?opacity:(r.status==='CLEAR'?.82:.84);
+   ctx.strokeStyle='#090e19';ctx.lineWidth=1.2;
+   ctx.beginPath();ctx.arc(x,yy,radius,0,Math.PI*2);ctx.fill();ctx.stroke();
+   const hitRadius=radius+ctx.lineWidth/2;
+   if(comparison&&series==='current'){
+    maskCtx.beginPath();maskCtx.arc(x,yy,hitRadius,0,Math.PI*2);maskCtx.fill();
+   }
+   coords.push({r,x,y:yy,series,hitRadius});
+  }
+ }
+ // Draw the complete comparison layer first; the current data stays on top.
+ drawSeries(state.comparisonShown,'comparison');
+ drawSeries(state.shown,'current');
+ ctx.globalAlpha=1;
+ state.plotted=coords;
+ indexHoverPoints(coords);
+ if(!coords.length){
+  const message=comparison&&state.comparisonShown.length&&state.comparisonOpacity===0?'comparisonZeroOpacity':'emptyPlot';
+  text(tr(message),W/2,(g.y0+g.y1)/2,{align:'center',font:'14px "Segoe UI"',color:'#929db7'});
+ }
+ // Clip long filenames inside the footer, keeping counts and series labels first.
+ ctx.save();ctx.beginPath();ctx.rect(g.x0,H-61,g.x1-g.x0,34);ctx.clip();
+ if(comparison){
+  text(`${tr('seriesCurrent')}: ${state.shown.length} ${tr('charts')} · ${meta.source_name}`,g.x0,H-49,{font:'10px "Segoe UI"',color:'#a0adc7'});
+  text(`${tr('seriesComparison')}: ${state.comparisonShown.length} ${tr('charts')} · ${tr('comparisonOpacity')} ${state.comparisonOpacity}% · ${comparison.name||'—'}`,g.x0,H-34,{font:'10px "Segoe UI"',color:'#bda2dd'});
+ }else{
+  text(`${meta.source_name} · ${fmt(ymin)}–${fmt(ymax)}% · ${state.shown.length} ${tr('charts')}`,g.x0,H-44,{font:'10px "Segoe UI"',color:'#69778f'});
+ }
+ ctx.restore();
+}
+function sortRows(rows){
+ const sorter=$('sortOrder').value;
+ const sorted=rows.slice();
+ const score=(a,b)=>a.music_id-b.music_id||a.chart_id-b.chart_id;
+ if(sorter==='level_desc')sorted.sort((a,b)=>b.level-a.level||score(a,b));
+ else if(sorter==='level_asc')sorted.sort((a,b)=>a.level-b.level||score(a,b));
+ else if(sorter==='acc_asc')sorted.sort((a,b)=>a.accuracy-b.accuracy||score(a,b));
+ else if(sorter==='acc_desc')sorted.sort((a,b)=>b.accuracy-a.accuracy||score(a,b));
+ else if(sorter==='plays_desc')sorted.sort((a,b)=>b.play_count-a.play_count||score(a,b));
+ return sorted;
+}
+function renderTable(){
+ if(statsSession)return;
+ const shown=sortRows(state.shown);
+ const body=$('detailsBody');body.replaceChildren();
+ $('rowsTotal').textContent=`${shown.length} ${tr('charts')}`;
+ const portion=shown.slice(0,100);
+ for(const r of portion){
+  const row=document.createElement('tr');
+  const columns=[`#${String(r.music_id).padStart(4,'0')}`,null,`${r.mode} · ${r.difficulty}`,displayLevel(r.level),fmt(r.accuracy)+'%',r.status,fmtInt(r.play_count)];
+  for(let i=0;i<columns.length;i++){
+   const td=document.createElement('td');
+   if(i===1){
+    td.className='song-title-cell';
+    const title=document.createElement('div');title.className='song-title-current';title.textContent=songTitle(r);
+    td.append(title);
+   }else if(i===5){const sp=document.createElement('span');sp.className=`tag ${r.status.toLowerCase()}`;sp.textContent=tr('status_'+r.status);td.append(sp);}else td.textContent=columns[i];
+   row.append(td);
+  }
+  body.appendChild(row);
+ }
+ $('tableNote').textContent=transNum(shown.length>100?'tableLimited':'tableAll',shown.length);
+}
+const HOVER_CELL_SIZE=24;
+const currentRecordIndex=new Map(records.map(row=>[chartKey(row),row]));
+const hoverIndex={cells:new Map(),visible:{current:new Map(),comparison:new Map()},comparisonInScope:new Set(),comparisonRows:null,comparisonRecords:new Map()};
+let activeHoverPoint=null,hoverInkVisible=false;
+function chartKey(row){return `${row.music_id}:${row.chart_id}`;}
+function clearHover(){
+ activeHoverPoint=null;state.hover=null;
+ tip.style.display='none';
+ clearHoverInk();
+}
+function clearHoverInk(){
+ if(!hoverInkVisible)return;
+ hoverCtx.save();hoverCtx.setTransform(1,0,0,1,0,0);hoverCtx.clearRect(0,0,hoverCanvas.width,hoverCanvas.height);hoverCtx.restore();
+ hoverInkVisible=false;
+}
+function indexHoverPoints(points){
+ hoverIndex.cells.clear();hoverIndex.visible.current.clear();hoverIndex.visible.comparison.clear();
+ hoverIndex.comparisonInScope=new Set(state.comparisonShown.map(chartKey));
+ const comparisonRows=comparison?.rows||null;
+ if(hoverIndex.comparisonRows!==comparisonRows){hoverIndex.comparisonRows=comparisonRows;hoverIndex.comparisonRecords=new Map((comparisonRows||[]).map(row=>[chartKey(row),row]));}
+ points.forEach((point,order)=>{
+  point.drawOrder=order;
+  hoverIndex.visible[point.series].set(chartKey(point.r),point);
+  const bucket=`${Math.floor(point.x/HOVER_CELL_SIZE)},${Math.floor(point.y/HOVER_CELL_SIZE)}`;
+  if(!hoverIndex.cells.has(bucket))hoverIndex.cells.set(bucket,[]);
+  hoverIndex.cells.get(bucket).push(point);
+ });
+}
+function nearestHoverPoint(x,y){
+ const cellX=Math.floor(x/HOVER_CELL_SIZE),cellY=Math.floor(y/HOVER_CELL_SIZE);
+ let nearest=null,distance=Infinity,priority=-1;
+ for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){
+  const bucket=hoverIndex.cells.get(`${cellX+dx},${cellY+dy}`)||[];
+  for(const point of bucket){
+   const d=(point.x-x)**2+(point.y-y)**2;
+   if(d>=12*12)continue;
+   // A directly hit foreground marker covers any comparison marker beneath it.
+   const hit=d<=point.hitRadius**2;
+   const layer=hit?(point.series==='current'?2:1):0;
+   if(layer>priority||(layer===priority&&(d<distance-1e-9||(Math.abs(d-distance)<=1e-9&&point.drawOrder>nearest.drawOrder)))){
+    nearest=point;distance=d;priority=layer;
+   }
+  }
+ }
+ return nearest;
+}
+function linkedHoverRecord(point){
+ if(!comparison)return null;
+ const series=point.series==='comparison'?'current':'comparison',key=chartKey(point.r);
+ const row=(series==='current'?currentRecordIndex:hoverIndex.comparisonRecords).get(key);
+ const visiblePoint=hoverIndex.visible[series].get(key)||null;
+ const reason=!row?'missing':visiblePoint?'visible':series==='comparison'&&hoverIndex.comparisonInScope.has(key)&&state.comparisonOpacity===0?'transparent':'filtered';
+ return {series,key,row,point:visiblePoint,reason};
+}
+function drawHoverHighlights(point){
+ clearHoverInk();
+ if(!comparison){state.hover=null;return;}
+ const linked=linkedHoverRecord(point),other=linked?.point;
+ const overlaps=!!other&&Math.abs(point.x-other.x)<1e-6&&Math.abs(point.y-other.y)<1e-6;
+ state.hover={key:chartKey(point.r),series:point.series,linkedVisible:!!other,overlap:overlaps};
+ hoverCtx.save();hoverCtx.globalAlpha=1;hoverCtx.lineWidth=2;
+ if(other&&!overlaps){
+  hoverCtx.strokeStyle='#9beaf4';hoverCtx.lineWidth=1.5;hoverCtx.setLineDash([4,4]);
+  hoverCtx.beginPath();hoverCtx.moveTo(point.x,point.y);hoverCtx.lineTo(other.x,other.y);hoverCtx.stroke();
+ }
+ function ring(p,selected){
+  hoverCtx.lineWidth=2;hoverCtx.strokeStyle=selected?'#ffffff':'#8cecff';
+  hoverCtx.setLineDash(!selected&&!overlaps?[3,2]:[]);
+  hoverCtx.beginPath();
+  if(!selected&&overlaps){
+   hoverCtx.moveTo(p.x,p.y-14);hoverCtx.lineTo(p.x+14,p.y);hoverCtx.lineTo(p.x,p.y+14);hoverCtx.lineTo(p.x-14,p.y);hoverCtx.closePath();
+  }else{
+   hoverCtx.arc(p.x,p.y,selected?8.5:10.5,0,Math.PI*2);
+  }
+  hoverCtx.stroke();
+ }
+ if(other&&other.series==='comparison')ring(other,false);
+ ring(point,true);
+ if(other&&other.series==='current')ring(other,false);
+ // Keep every foreground dot above the hover ink, including unrelated charts
+ // crossed by a long connector. The cached mask is in backing-store pixels.
+ hoverCtx.setTransform(1,0,0,1,0,0);
+ hoverCtx.globalCompositeOperation='destination-out';
+ hoverCtx.drawImage(currentMarkerMask,0,0);
+ hoverCtx.restore();hoverInkVisible=true;
+}
+function appendLinkedHoverInfo(point){
+ const linked=linkedHoverRecord(point);
+ if(!linked)return;
+ const section=document.createElement('div');section.className='linked-tooltip';section.dataset.linkedSeries=linked.series;section.dataset.linkedVisibility=linked.reason;
+ const title=document.createElement('div');title.className='linked-tooltip-title';title.textContent=`${tr('linkedChart')} · ${tr(linked.series==='comparison'?'seriesComparison':'seriesCurrent')}`;section.append(title);
+ if(linked.row){const detail=document.createElement('div');detail.textContent=`${tr('tipAccuracy')}：${fmt(linked.row.accuracy)}% · ${tr('tipStatus')}：${tr('status_'+linked.row.status)}`;section.append(detail);}
+ const noteKey=linked.reason==='missing'?'linkedMissing':linked.reason==='transparent'?'linkedTransparent':linked.reason==='filtered'?'linkedFiltered':state.hover?.overlap?'linkedOverlap':null;
+ if(noteKey){const note=document.createElement('div');note.className='linked-tooltip-note';note.textContent=tr(noteKey);section.append(note);}
+ tip.append(section);
+}
+function onMove(ev){
+ if(statsSession)return;
+ const box=canvas.getBoundingClientRect();
+ const px=ev.clientX-box.left,py=ev.clientY-box.top;
+ const near=nearestHoverPoint(px,py);
+ if(!near){clearHover();return;}
+ if(activeHoverPoint!==near){
+  activeHoverPoint=near;
+  drawHoverHighlights(near);
+  const r=near.r;
+  tip.replaceChildren();
+  const strong=document.createElement('strong');strong.textContent=`Music ID ${String(r.music_id).padStart(4,'0')}`;
+  tip.append(strong);
+  for(const line of [
+   ...(comparison?[`${tr(near.series==='comparison'?'seriesComparison':'seriesCurrent')}: ${near.series==='comparison'?comparison.name:meta.source_name}`]:[]),
+   songTitle(r),
+   `${r.mode} · ${r.difficulty}`,
+   `${tr('tipLevel')}：${displayLevel(r.level)}`,
+   `${tr('tipAccuracy')}：${fmt(r.accuracy)}%`,
+   `${tr('tipStatus')}：${tr('status_'+r.status)}`,
+   `${tr('tipPlays')}：${fmtInt(r.play_count)}`,
+   `${tr('tipScore')}：${fmtInt(r.score)}`,
+  ]){
+    const el=document.createElement('div');el.textContent=line;tip.append(el);
+  }
+  appendLinkedHoverInfo(near);
+ }
+ tip.style.display='block';
+ const tipWidth=tip.offsetWidth||260;
+ const tipHeight=tip.offsetHeight||250;
+ const preferredLeft=px+20+tipWidth<=box.width-8?px+20:px-tipWidth-20;
+ tip.style.left=Math.max(5,Math.min(box.width-tipWidth-8,preferredLeft))+'px';
+ tip.style.top=Math.max(5,Math.min(box.height-tipHeight-8,py+12))+'px';
+}
+function downloadBlob(blob,name){
+ const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+}
+async function exportCSV(){
+ if(statsSession||desktopBusy||!window.analyzerWeb?.exportReport)return;
+ const revision=desktopStateRevision,locale=language;
+ try{const result=await window.analyzerWeb.exportReport();if(result?.error&&desktopStateRevision===revision&&language===locale)showDesktopStatus({error:result.error,errorCode:result.code||null});}
+ catch(error){if(desktopStateRevision===revision&&language===locale)showDesktopStatus({error:String(error.message||error)});}
+}
+function exportPNG(){
+ if(statsSession||desktopBusy)return;
+ clearHover();
+ tip.style.display='none';
+ const name=`DanKagu_Scatter_${[...selected('mode')].join('-')||'none'}_${state.axis[0]}-${state.axis[1]}.png`;
+ canvas.toBlob(blob=>{if(blob)downloadBlob(blob,name);},'image/png');
+}
+function percentile(sorted,p){
+ if(!sorted.length)return null;
+ const position=(sorted.length-1)*p,lower=Math.floor(position),upper=Math.ceil(position);
+ return sorted[lower]+(sorted[upper]-sorted[lower])*(position-lower);
+}
+function calculateStatistics(rows){
+ const values=rows.map(r=>r.accuracy).sort((a,b)=>a-b),n=values.length;
+ const distinct=[...new Set(values)];
+ const mean=n?values.reduce((sum,v)=>sum+v,0)/n:null;
+ const perfectCount=values.filter(v=>v===100).length;
+ const weighted={};
+ // Full and filtered exports may list identical charts in different orders.
+ const ordered=rows.slice().sort((a,b)=>a.music_id-b.music_id||a.chart_id-b.chart_id);
+ for(const key of ['note_count','play_count','level']){
+  const missing=rows.filter(r=>typeof r[key]!=='number'||!Number.isFinite(r[key])||r[key]<=0).length;
+  const totalWeight=missing?null:ordered.reduce((sum,r)=>sum+r[key],0);
+  weighted[key]={missing,totalWeight,value:n&&!missing&&totalWeight>0?ordered.reduce((sum,r)=>sum+r.accuracy*r[key],0)/totalWeight:null};
+ }
+ return {n,mean,median:percentile(values,.5),distinctMedian:percentile(distinct,.5),distinctCount:distinct.length,
+  perfectCount,perfectRate:n?perfectCount/n*100:null,p10:percentile(values,.1),p90:percentile(values,.9),
+  sd:n?Math.sqrt(values.reduce((sum,v)=>sum+(v-mean)**2,0)/n):null,weighted};
+}
+function restoreMainControls(session){
+ for(const saved of session.controls){saved.element.value=saved.value;if('checked' in saved.element)saved.element.checked=saved.checked;}
+}
+function endStatistics(restoreFocus=true){
+ const session=statsSession;
+ if(!session)return;
+ statsSession=null;
+ clearInterval(session.poll);
+ restoreMainControls(session);
+ $('dashboard').inert=session.wasInert;
+ $('statsLock').hidden=true;
+ document.body.style.overflow=session.overflow;
+ if(restoreFocus){draw();renderTable();$('statisticsButton').focus({preventScroll:true});}
+}
+function focusStatistics(){
+ if(!statsSession)return;
+ if(statsSession.popup.closed){endStatistics();return;}
+ try{statsSession.popup.focus();}catch(_){}
+}
+function blockMainWhileStatistics(event){
+ if(!statsSession||!$('dashboard').contains(event.target))return;
+ event.preventDefault();event.stopImmediatePropagation();
+ restoreMainControls(statsSession);
+ if(event.type==='click'||event.type==='pointerdown')focusStatistics();
+}
+function openStatistics(){
+ if(desktopBusy)return;
+ if(statsSession){focusStatistics();return;}
+ clearHover();
+ clearTimeout(debounce);
+ update();
+ const snapshot={
+  current:calculateStatistics(state.shown),
+  reference:comparison?{name:comparison.name,statistics:calculateStatistics(state.comparisonShown)}:null,
+  language,filters:structuredFilterSnapshot(),axis:[...state.axis],levelRange:[...state.levelRange]
+ };
+ const width=Math.min(980,Math.max(520,window.screen.availWidth-70));
+ const height=Math.min(900,Math.max(560,window.screen.availHeight-80));
+ let popup;
+ try{popup=window.open('','_blank',`popup=yes,width=${width},height=${height},resizable=yes,scrollbars=yes`);}catch(_){}
+ if(!popup||popup.closed){try{popup=openEmbeddedStatistics(tr('statistics'));}catch(_){$('popupError').textContent=tr('popupBlocked');$('popupError').hidden=false;return;}}
+ $('popupError').hidden=true;
+ const session={popup,controls:[...document.querySelectorAll('#dashboard input,#dashboard select')].map(element=>({element,value:element.value,checked:element.checked})),wasInert:$('dashboard').inert,overflow:document.body.style.overflow,poll:null};
+ statsSession=session;
+ tip.style.display='none';
+ $('dashboard').inert=true;
+ $('statsLock').hidden=false;
+ document.body.style.overflow='hidden';
+ $('focusStatistics').focus({preventScroll:true});
+ session.poll=setInterval(()=>{if(popup.closed&&statsSession===session)endStatistics();},200);
+ try{
+  renderStatisticsWindow(popup,snapshot);
+  popup.addEventListener('pagehide',()=>{if(statsSession===session){try{popup.close();}catch(_){}endStatistics();}});
+  popup.focus();
+ }catch(_){
+  try{popup.close();}catch(_){}
+  endStatistics();
+  $('popupError').textContent=tr('statisticsError');$('popupError').hidden=false;
+ }
+}
+function structuredFilterSnapshot(){
+ const filters=state.filters;
+ return filters?{...filters,modes:[...filters.modes],diffs:[...filters.diffs],statuses:[...filters.statuses]}:{modes:[],diffs:[],statuses:[],q:''};
+}
+Object.assign(translations['zh-CN'],{
+ statsMetric:'指标',statsCurrent:'当前数据',statsReference:'对照报告',statsDifference:'变化',
+ statsCompareScope:'两份数据使用相同的筛选条件。变化等于当前值减去对照值。例如，准确度从 98% 升至 99% 时，表中显示 ↑ +1.0000%，即上升 1 个百分点。',
+ statsIncrease:'上升 {n} 个百分点',statsDecrease:'下降 {n} 个百分点',statsUnchanged:'持平',statsUnavailable:'无法计算'
+});
+Object.assign(translations.ja,{
+ statsMetric:'指標',statsCurrent:'現在のデータ',statsReference:'比較対象',statsDifference:'差分',
+ statsCompareScope:'両方のデータに同じ絞り込み条件を適用します。差分は現在の値から比較対象の値を引いたものです。精度が 98% から 99% に上がると「↑ +1.0000%」となり、1 ポイントの上昇を表します。',
+ statsIncrease:'{n} ポイント上昇',statsDecrease:'{n} ポイント低下',statsUnchanged:'変化なし',statsUnavailable:'算出不可'
+});
+Object.assign(translations.en,{
+ statsMetric:'Metric',statsCurrent:'Current',statsReference:'Comparison',statsDifference:'Change',
+ statsCompareScope:'Both datasets use the same filters. Change equals the current value minus the comparison value. A rise from 98% to 99% appears as ↑ +1.0000%, a gain of one percentage point.',
+ statsIncrease:'Increase of {n} percentage points',statsDecrease:'Decrease of {n} percentage points',statsUnchanged:'No change',statsUnavailable:'Unavailable'
+});
+function renderStatisticsWindow(popup,snapshot){
+ const dict=translations[snapshot.language];
+ const t=key=>dict[key]||translations['zh-CN'][key]||key;
+ const result=snapshot.current;
+ const reference=snapshot.reference?.statistics;
+ const doc=popup.document;
+ doc.open();
+ doc.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title></title></head><body></body></html>');
+ doc.close();
+ doc.documentElement.lang=snapshot.language;
+ doc.title=`DanKaguPL · ${t('statistics')}`;
+ const style=doc.createElement('style');
+ style.textContent=`
+ *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top left,#211630,#0b0d16 55%);color:#eff2fd;font:14px Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft Yahei",sans-serif;line-height:1.5}button{font:inherit;cursor:pointer}button:focus-visible{outline:2px solid #d0a4ff;outline-offset:3px}.wrap{max-width:1000px;margin:auto;padding:26px}.top{display:flex;justify-content:space-between;gap:18px;align-items:center}.eyebrow{font-size:10px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#bf9be7}h1{font-size:30px;letter-spacing:-.04em;margin:4px 0}h2{font-size:14px;margin:0;font-weight:700;color:#d4ddf2}.close{border:1px solid #675282;background:#44305e;color:#f5ecff;border-radius:10px;padding:10px 14px}.scope{color:#aeb9d2;margin:12px 0 18px}.scope p{margin:5px 0}.selection{font-size:12px;color:#8393b0;overflow-wrap:anywhere}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.metric{border:1px solid #30354c;border-radius:14px;background:#171b2be8;padding:17px;min-width:0}.value{font-size:27px;font-weight:800;letter-spacing:-.035em;margin:10px 0 9px;color:#f4efff;overflow-wrap:anywhere}.description{font-size:11px;color:#96a5c1;line-height:1.6;margin:0}.detail{font-size:11px;color:#b99bdf;margin-top:9px}.weighted{margin-top:14px;border-color:#6e4f93;background:linear-gradient(125deg,#241b38,#171b2b)}.weighted-header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.switch{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 5px}.switch button{border:1px solid #45455d;border-radius:8px;padding:8px 12px;background:#141929;color:#a9b5cf;font-size:12px}.switch button[aria-pressed="true"]{color:#f7eaff;background:#503274;border-color:#b789e8}.weighted .value{color:#d7b3ff;font-size:34px}.formula{font-size:11px;color:#8d9db8}.empty{color:#ffd69b;border:1px solid #8b7149;border-radius:10px;padding:12px;background:#5b44241f}.foot{font-size:11px;color:#7686a5;margin-top:17px;line-height:1.7}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{padding:18px}}@media(max-width:480px){.grid{grid-template-columns:1fr}.top{align-items:flex-start;flex-direction:column}.value{font-size:25px}}`;
+ if(reference)style.textContent+=`
+ .comparison-source{overflow-wrap:anywhere}.comparison-source strong{color:#e8e0fa}
+ .comparison-table{width:100%;table-layout:fixed;border-spacing:0;border:1px solid #363c53;border-radius:14px;overflow:hidden;background:#171b2be8;font-variant-numeric:tabular-nums}
+ .comparison-table th,.comparison-table td{padding:13px 14px;text-align:right;vertical-align:top;overflow-wrap:anywhere;border-bottom:1px solid #30354c}
+ .comparison-table th:first-child{text-align:left;width:40%}.comparison-table thead th{background:#242339;color:#c8b6e2;font-size:12px}
+ .comparison-table tbody th{color:#e0e6f8;font-size:14px;font-weight:650}.comparison-table tbody tr:last-child>*{border-bottom:0}
+ .comparison-table .description{margin:4px 0 0;font-weight:400}.comparison-table .value{font-size:17px;margin:0;letter-spacing:0}
+ .comparison-table .reference-value{color:#b8c1d7}.comparison-table .delta{color:#a3adc5}.comparison-table .rise{color:#70dfac}.comparison-table .fall{color:#ff929a}
+ .comparison-table .detail{font-size:11px;font-weight:400;margin-top:4px}.comparison-table .switch button{padding:5px 8px}
+ @media(max-width:650px){.comparison-table th,.comparison-table td{padding:9px 7px}.comparison-table th:first-child{width:34%}.comparison-table .value{font-size:14px}}
+ `;
+ doc.head.append(style);
+ const make=(tag,text,className,parent)=>{const el=doc.createElement(tag);if(text!==null&&text!==undefined)el.textContent=text;if(className)el.className=className;if(parent)parent.append(el);return el;};
+ const wrap=make('main',null,'wrap',doc.body);
+ const top=make('header',null,'top',wrap),heading=make('div',null,null,top);
+ make('div','DANKAGUPL · '+t('statsSnapshot'),'eyebrow',heading);
+ make('h1',t('statistics'),null,heading);
+ const close=make('button',t('closeStatistics'),'close',top);close.id='closeStatistics';close.type='button';
+ close.addEventListener('click',()=>{popup.close();if(popup.closed)endStatistics();});
+ const scope=make('section',null,'scope',wrap);
+ const range=`${t('statsLevel')} ${snapshot.levelRange.join('–')} · ${t('statsAccuracy')} ${snapshot.axis.map(v=>fmt(v)).join('–')}%`;
+ const count=make('p',reference?range:`${fmtInt(result.n)} ${t('charts')} · ${range}`,null,scope);count.id='statisticsScope';
+ if(reference){
+  for(const [label,name,n] of [['statsCurrent',meta.report?.name||meta.source_name,result.n],['statsReference',snapshot.reference.name,reference.n]]){
+   const line=make('p',null,'comparison-source',scope);
+   make('strong',t(label),null,line);
+   line.append(` · ${name||'—'} · ${fmtInt(n)} ${t('charts')}`);
+  }
+ }
+ make('p',t(reference?'statsCompareScope':'statsScope'),null,scope);
+ const f=snapshot.filters;
+ make('p',`${f.modes.join('+')||t('statsNone')} · ${f.diffs.join('/')||t('statsNone')} · ${t('statsStatus')}: ${f.statuses.map(code=>selectionStatus(code,snapshot.language)).join(' / ')||t('statsNone')}${f.q?' · '+t('statsIDs')+': '+f.q:''}`,'selection',scope);
+ if(!result.n&&!reference?.n)make('p',t('statsEmpty'),'empty',wrap);
+ let tableBody,grid;
+ if(reference){
+  const table=make('table',null,'comparison-table',wrap);
+  table.setAttribute('aria-label',t('statistics'));
+  const head=make('tr',null,null,make('thead',null,null,table));
+  for(const key of ['statsMetric','statsCurrent','statsReference','statsDifference'])make('th',t(key),null,head).scope='col';
+  tableBody=make('tbody',null,null,table);
+ }else{
+  grid=make('section',null,'grid',wrap);grid.setAttribute('aria-label',t('statistics'));
+ }
+ function outputValue(el,value,suffix='%'){
+  el.textContent=value===null?'—':fmt(value,4)+suffix;
+  el.dataset.value=value===null?'':String(value);
+ }
+ function outputChange(el,current,previous){
+  let change=current===null||previous===null?null:current-previous;
+  if(change!==null&&Math.abs(change)<=8*Number.EPSILON*Math.max(1,Math.abs(current),Math.abs(previous)))change=0;
+  el.className='value delta'+(change>0?' rise':change<0?' fall':'');
+  el.dataset.value=change===null?'':String(change);
+  if(change===null||change===0){
+   el.textContent=change===null?'—':'0.0000%';
+   el.parentElement.setAttribute('aria-label',t(change===null?'statsUnavailable':'statsUnchanged'));
+   return;
+  }
+  const magnitude=Math.abs(change);
+  const amount=magnitude<0.0001?magnitude.toPrecision(2):fmt(magnitude,4);
+  el.textContent=(change>0?'↑ +':'↓ −')+amount+'%';
+  el.parentElement.setAttribute('aria-label',t(change>0?'statsIncrease':'statsDecrease').replace('{n}',amount));
+ }
+ function renderMetric(id,title,help,weighted=false){
+  let label,cell,baselineCell,deltaCell;
+  if(reference){
+   const row=make('tr',null,null,tableBody);
+   label=make('th',null,null,row);label.scope='row';
+   make('div',t(title),null,label);
+   cell=make('td',null,null,row);
+   baselineCell=make('td',null,null,row);
+   deltaCell=make('td',null,null,row);
+  }else{
+   cell=make('article',null,weighted?'metric weighted':'metric',weighted?wrap:grid);
+   label=cell;
+   const heading=weighted?make('div',null,'weighted-header',label):label;
+   make('h2',t(title),null,heading);
+   if(weighted)make('span',t('weightedFormula'),'formula',heading);
+  }
+  if(weighted&&reference)make('div',t('weightedFormula'),'formula',label);
+  const switcher=weighted?make('div',null,'switch',label):null;
+  const currentValue=make('div',null,'value',cell);currentValue.id=id;
+  const helpText=make('p',help?t(help):null,'description',label);
+  const referenceValue=reference?make('div',null,'value reference-value',baselineCell):null;
+  const delta=reference?make('div',null,'value delta',deltaCell):null;
+  if(reference){referenceValue.id=id+'Reference';delta.id=id+'Change';}
+  return {currentValue,helpText,switcher,cell,baselineCell,update(current,previous,suffix){
+   outputValue(currentValue,current,suffix);
+   if(reference){outputValue(referenceValue,previous,suffix);outputChange(delta,current,previous);}
+  }};
+ }
+ const specs=[
+  ['statMean','statsMean','mean','statsMeanHelp'],
+  ['statMedian','statsMedian','median','statsMedianHelp'],
+  ['statDistinctMedian','statsDistinct','distinctMedian','statsDistinctHelp'],
+  ['statPerfectRate','statsPerfect','perfectRate','statsPerfectHelp'],
+  ['statP10','statsP10','p10','statsP10Help'],
+  ['statSD','statsSD','sd','statsSDHelp'],
+  ['statP90','statsP90','p90','statsP90Help']
+ ];
+ for(const [id,title,field,help] of specs){
+  const metric=renderMetric(id,title,help);
+  metric.update(result[field],reference?.[field],field==='sd'&&!reference?' '+t('percentagePoints'):'%');
+  const detail=(cell,data)=>{
+   if(field==='perfectRate')make('div',`${fmtInt(data.perfectCount)} / ${fmtInt(data.n)} ${t('charts')}`,'detail',cell);
+   if(field==='distinctMedian')make('div',`${t('distinctCount')}: ${fmtInt(data.distinctCount)}`,'detail',cell);
+  };
+  detail(metric.cell,result);
+  if(reference)detail(metric.baselineCell,reference);
+ }
+ const weighted=renderMetric('statWeightedMean','statsWeighted',null,true);
+ const switcher=weighted.switcher;switcher.setAttribute('role','group');switcher.setAttribute('aria-label',t('statsWeighted'));
+ weighted.currentValue.setAttribute('aria-live','polite');
+ weighted.helpText.id='weightedHelp';
+ const weightedDetail=make('div',null,'detail',weighted.cell);weightedDetail.id='weightedDetail';
+ const referenceDetail=reference?make('div',null,'detail',weighted.baselineCell):null;
+ const choices=[['note_count','weightNotes'],['play_count','weightPlays'],['level','weightLevel']];
+ const buttons=[];
+ const chooseWeight=key=>{
+  const entry=result.weighted[key],previous=reference?.weighted[key],name=choices.find(c=>c[0]===key)[1];
+  for(const [button,field] of buttons)button.setAttribute('aria-pressed',String(field===key));
+  weighted.update(entry.value,previous?.value,'%');
+  weighted.currentValue.dataset.weight=key;
+  weighted.helpText.textContent=t(name+'Help');
+  const describe=weight=>weight.missing?t('weightMissing').replaceAll('{n}',String(weight.missing)):`${t('weightSum')}: ${weight.totalWeight===null?'—':fmt(weight.totalWeight,key==='level'?4:0)}`;
+  weightedDetail.textContent=describe(entry);
+  if(reference)referenceDetail.textContent=describe(previous);
+ };
+ for(const [key,name] of choices){const button=make('button',t(name),null,switcher);button.id=name;button.type='button';button.addEventListener('click',()=>chooseWeight(key));buttons.push([button,key]);}
+ chooseWeight('note_count');
+ make('footer',sourceDescription(false,t),'foot',wrap);
+ popup.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();popup.close();if(popup.closed)endStatistics();}});
+ close.focus();
+}
+
+function connect(){
+ document.querySelectorAll('input[data-filter],#jitter').forEach(el=>el.addEventListener('change',update));
+ $('languageSelect').addEventListener('change',applyLanguage);
+ ['minY','maxY','minLevel','maxLevel','searchID'].forEach(id=>$(id).addEventListener('input',()=>{if(statsSession)return;clearHover();clearTimeout(debounce);debounce=setTimeout(update,130);}));
+ document.querySelectorAll('button[data-range]').forEach(b=>b.addEventListener('click',()=>{
+  if(statsSession)return;
+  const [min,max]=b.dataset.range.split(',');$('minY').value=min;$('maxY').value=max;update();
+ }));
+ $('comparisonOpacity').addEventListener('input',()=>{
+  if(statsSession)return;
+  const value=Number($('comparisonOpacity').value);
+  if(!Number.isFinite(value))return;
+  state.comparisonOpacity=Math.max(0,Math.min(100,value));
+  tip.style.display='none';renderComparison();draw();
+ });
+ $('statisticsButton').addEventListener('click',openStatistics);
+ $('focusStatistics').addEventListener('click',focusStatistics);
+ $('sortOrder').addEventListener('change',renderTable);
+ $('exportCSV').addEventListener('click',exportCSV);
+ $('exportPNG').addEventListener('click',exportPNG);
+ canvas.addEventListener('mousemove',onMove);
+ canvas.addEventListener('mouseleave',clearHover);
+ canvas.addEventListener('pointercancel',clearHover);
+ window.addEventListener('blur',clearHover);
+ window.addEventListener('scroll',clearHover,{capture:true,passive:true});
+ new ResizeObserver(()=>draw()).observe(canvas);
+ for(const type of ['click','input','change','keydown','pointerdown','wheel','touchstart'])document.addEventListener(type,blockMainWhileStatistics,{capture:true,passive:false});
+ window.addEventListener('pagehide',()=>{clearHover();if(statsSession){const child=statsSession.popup;endStatistics(false);try{child.close();}catch(_){}}});
+ window.addEventListener('focus',()=>{if(statsSession&&statsSession.popup.closed)endStatistics();});
+}
+const w=payload.warnings||[];
+let desktopBusy=false,desktopError='',desktopErrorCode=null,desktopErrorScope=null,desktopMessage='',comparison=null,desktopStateRevision=0,comparisonRevision=0;
+const validationAttempts={current:null,comparison:null};
+const appInfo={version:payload.app?.version||'',supportedDlc:payload.app?.supportedDlc};
+const requestedLanguage=new URLSearchParams(window.location.search).get('lang');
+if(translations[requestedLanguage])$('languageSelect').value=requestedLanguage;
+function updateAppInfo(info){
+ if(typeof info?.version==='string'&&info.version)appInfo.version=info.version;
+ if(Number.isInteger(info?.supportedDlc)&&info.supportedDlc>=0)appInfo.supportedDlc=info.supportedDlc;
+ renderAppInfo();renderCatalogWarnings();
+}
+function renderAppInfo(){
+ const parts=[];
+ if(appInfo.version)parts.push(`Analyzer v${appInfo.version}`);
+ if(!meta.report&&Number.isInteger(appInfo.supportedDlc))parts.push(tr('supportedDlc').replace('{dlc}',String(appInfo.supportedDlc)));
+ $('appInfo').textContent=parts.join(' · ');
+}
+function renderExportAvailability(){
+ const available=Boolean(meta.report)&&typeof window.analyzerWeb?.exportReport==='function';
+ $('exportCSV').hidden=!meta.report;
+ $('exportCSV').disabled=desktopBusy||!available;
+ $('exportCSV').title=available?'':tr('exportUnavailable');
+ $('exportHelp').textContent=available?tr('exportHelp'):tr('exportUnavailable');
+}
+function fileNoticeSources(){
+ const current={metadata:meta,report:meta.report||null,name:meta.source_name,label:'seriesCurrent'};
+ if(!comparison)return [current];
+ const metadata=comparison.metadata||{};
+ const report=metadata.report||(comparison.source_type==='save'?null:comparison);
+ return [current,{metadata,report,name:comparison.name,label:'seriesComparison'}];
+}
+function reportTime(value){
+ if(!value)return '—';
+ const instant=new Date(value);
+ return Number.isNaN(instant.getTime())?String(value):instant.toISOString();
+}
+function noticeText(key,values={}){return tr(key).replace(/\{(source|name|n|dlc|generator|current)\}/g,(_,name)=>values[name]??'—');}
+function noticeGroup(area,source){
+ const group=document.createElement('div');group.className='warning-source';group.dataset.source=source.label;
+ const label=document.createElement('strong');label.textContent=noticeText('noticeSource',{source:tr(source.label),name:source.name||'—'});group.append(label);area.append(group);return group;
+}
+function noticeParagraph(group,key,reason,values={}){
+ const paragraph=document.createElement('p');paragraph.dataset.reason=reason;paragraph.textContent=noticeText(key,values);group.append(paragraph);return paragraph;
+}
+function prepareNoticeArea(id,title){
+ const area=$(id);area.replaceChildren();area.hidden=true;
+ const heading=document.createElement('strong');heading.textContent=tr(title);area.append(heading);return area;
+}
+function renderCatalogWarnings(){
+ const sources=fileNoticeSources();
+ const reports=prepareNoticeArea('reportWarnings','reportWarningTitle');
+ const results=prepareNoticeArea('resultWarnings','resultWarningTitle');
+ const catalog=prepareNoticeArea('catalogWarnings','catalogWarningTitle');
+ for(const source of sources){
+  const report=source.report,support=source.metadata.catalog_support||{};
+  if(report?.integrity==='failed'||report?.sourceIntegrityFailed===true||report?.timestampMismatch===true||report?.sourceTimestampMismatch===true){
+   reports.hidden=false;const group=noticeGroup(reports,source);
+   if(report.integrity==='failed')noticeParagraph(group,'integrityFailedWarning','content-integrity-failed');
+   else if(report.sourceIntegrityFailed===true)noticeParagraph(group,'sourceIntegrityWarning','source-integrity-failed');
+   if(report.timestampMismatch===true){
+    noticeParagraph(group,'timestampWarning','timestamp-mismatch');
+    const times=document.createElement('p');times.className='warning-times';times.dataset.reason='timestamp-values';
+    for(const [key,value] of [['reportGenerated',report.generatedAt],['reportModified',report.modifiedAt]]){
+     const line=document.createElement('span');line.append(tr(key)+': ');
+     const time=document.createElement('time');time.textContent=reportTime(value);if(value)time.setAttribute('datetime',String(value));line.append(time);times.append(line,document.createElement('br'));
+    }
+    group.append(times);
+   }
+   if(report.sourceTimestampMismatch===true)noticeParagraph(group,'sourceTimestampWarning','source-timestamp-mismatch');
+  }
+  if(Number.isInteger(report?.inconsistentFailedCount)&&report.inconsistentFailedCount>0){
+   results.hidden=false;noticeParagraph(noticeGroup(results,source),'inconsistentFailedWarning','inconsistent-failed',{n:fmtInt(report.inconsistentFailedCount)});
+  }
+  const count=Number.isInteger(support.unsupported_music_count)&&support.unsupported_music_count>=0?support.unsupported_music_count:null;
+  const newer=support.newer_dlc_seen===true,newerGenerator=report?.newerGenerator===true,beta=support.beta_source===true;
+  if(support.evidence==='report_only_missing_rating'){
+   if(count>0){
+    catalog.hidden=false;
+    const group=noticeGroup(catalog,source);
+    noticeParagraph(group,'webMissingRating','missing-report-rating',{n:fmtInt(count)});
+   }
+   continue;
+  }
+  if(!newer&&!newerGenerator&&!beta&&!(count>0))continue;
+  catalog.hidden=false;const group=noticeGroup(catalog,source);
+  const values={dlc:appInfo.supportedDlc??support.supported_dlc??'—',n:count===null?'—':fmtInt(count),generator:report?.version,current:appInfo.version};
+  if(beta){
+   const detail=newer||newerGenerator||count>0?'Lead':'Warning';
+   noticeParagraph(group,(support.beta_evidence==='filename'?'betaFilename':'betaSource')+detail,'beta-source',values);
+  }
+  if(newer)noticeParagraph(group,'catalogNewerWarning','newer-dlc',values);
+  else if(count>0)noticeParagraph(group,'catalogWarning','unknown-songs',values);
+  if(newerGenerator)noticeParagraph(group,values.generator&&values.current?'newerGeneratorWarning':'newerGeneratorUnknownWarning','newer-generator',values);
+  noticeParagraph(group,count===null?'unknownOmittedCount':'knownOmittedCount','known-omitted-count',values);
+  noticeParagraph(group,'unseenSongs','unseen-songs');
+ }
+}
+function sourceDescription(includeDigest,t=tr){
+ const parts=[`${t('source')} ${meta.source_name}`];
+ if(!meta.report){
+  if(meta.counter!==undefined&&meta.counter!==null)parts.push(`${t('saveCount')} ${meta.counter}`);
+  if(meta.generated_at)parts.push(`${t('analyzedAt')} ${meta.generated_at}`);
+ }
+ if(includeDigest&&meta.sha256_12)parts.push(`SHA256 ${meta.sha256_12}…`);
+ return parts.join(' · ');
+}
+function provenanceText(info,includeValidation=true){
+ if(!info)return '';
+ if((info.metadata?.report||info).integrity==='web-unverified')return '';
+ if(info.source_type==='save'){
+  const parts=[tr('saveFile')],counter=info.counter??info.metadata?.counter;
+  if(counter!==undefined&&counter!==null)parts.push(`${tr('saveCount')}: ${counter}`);
+  return parts.join(' · ');
+ }
+ const report=info.metadata?.report||info;
+ const failed=report.integrity==='failed';
+ const parts=includeValidation?[tr(failed?'reportFailed':report.verified===true?'reportVerified':'reportLegacy')]:[];
+ const origin=failed?'unknown':report.origin||(report.verified===true?'unknown':'legacy-unverified');
+ const originKey=origin==='save'?'originSave':origin==='legacy-unverified'?'originLegacy':'originUnknown';
+ parts.push(`${tr('reportOrigin')}: ${tr(originKey)}`);
+ if(report.version!==undefined&&report.version!==null&&String(report.version)!=='')parts.push(`${tr('reportVersion')}: ${report.version}`);
+ if(report.generatedAt)parts.push(`${tr('reportGenerated')}: ${reportTime(report.generatedAt)}`);
+ if(report.verified===true&&!failed)parts.push(tr('integrityHelp'));
+ return parts.join(' · ');
+}
+function renderReportProvenance(){
+ const info=meta.report;
+ $('reportProvenance').hidden=!info;
+ $('reportProvenance').textContent=info?provenanceText(info,false):'';
+}
+function renderComparison(){
+ $('comparisonInfo').hidden=!comparison;
+ $('comparisonName').textContent=comparison?`${tr('comparisonSelected')}: ${comparison.name||'—'}`:'';
+ $('comparisonNote').textContent=comparison?tr('comparisonVisible').replace('{visible}',fmtInt(state.comparisonShown.length)).replace('{total}',fmtInt(state.comparisonFiltered.length)):'';
+ $('comparisonProvenance').textContent=provenanceText(comparison,false);
+ $('comparisonOpacity').value=String(state.comparisonOpacity);
+ $('comparisonOpacityValue').textContent=state.comparisonOpacity+'%';
+ $('comparisonOpacity').setAttribute('aria-valuetext',state.comparisonOpacity+'%');
+ $('closeComparisonButton').disabled=desktopBusy||!comparison;
+ renderValidationPanel();
+}
+function acceptComparison(next){
+ if(statsSession)return;
+ // A compact status object must never replace the cached chart rows.
+ if(next!==null&&(!next||!Array.isArray(next.rows)))return;
+ comparison=next;
+ comparisonRevision++;
+ tip.style.display='none';
+ updateComparisonRows();renderComparison();renderCatalogWarnings();draw();
+}
+function validationAttemptInfo(code){
+ if(code==='WEB_SAVE_SERVICE')return {state:'unverified',key:'webUnavailable'};
+ if(code==='WEB_ENGINE')return {state:'unverified',key:'webEngine'};
+ if(code==='WEB_SAVE_SIZE')return {state:'unverified',key:'webSize'};
+ if(code==='SAVE_WRONG_KIND')return {state:'unverified',key:'validationWrongKind'};
+ if(code==='REPORT_INTEGRITY')return {state:'invalid',key:'validationInvalidIntegrity'};
+ if(['REPORT_STAMP_VERSION','REPORT_SCHEMA','REPORT_EXTENSION','SAVE_EXTENSION','SAVE_SIGNATURE','SAVE_VERSION','SAVE_COMPRESSION','UNSUPPORTED_SOURCE'].includes(code))return {state:'unverified',key:'validationUnsupported'};
+ if(['REPORT_READ','SAVE_READ'].includes(code))return {state:'unverified',key:'validationReadFailure'};
+ if(['REPORT_SIZE'].includes(code))return {state:'unverified',key:'validationSizeFailure'};
+ if(['REPORT_ASSETS','ASSET_READ','ASSET_JSON','ASSET_STRUCTURE'].includes(code))return {state:'unverified',key:'validationAssetFailure'};
+ if(['REPORT_STAMP','REPORT_CSV','REPORT_ENCODING','REPORT_DUPLICATE','REPORT_ROWS','REPORT_CHART','REPORT_STATUS','REPORT_VALUE'].includes(code))return {state:'invalid',key:'validationInvalidReport'};
+ if(['SAVE_MD5','SAVE_SIZE','SAVE_DEFLATE','SAVE_JSON','SAVE_ROOT','SAVE_RECORDS','SAVE_DUPLICATE_IDS'].includes(code))return {state:'invalid',key:'validationInvalidSave'};
+ return {state:'unverified',key:'validationIncomplete'};
+}
+function activeValidation(source){
+ if(!source)return {state:'empty',key:'validationNoComparison'};
+ const report=source.report;
+ if(!report)return {state:'valid',key:'validationSaveValid',checks:['validationSaveChecks']};
+ if(report.integrity==='web-unverified')return {state:'unverified',key:'webStructure',checks:['webStamp']};
+ const failed=report.integrity==='failed',checks=[];
+ let value;
+ if(failed)value={state:'invalid',key:'validationReportFailed'};
+ else if(report.timestampMismatch===true)value={state:'caution',key:'validationTimeFailed'};
+ else if(report.sourceIntegrityFailed===true)value={state:'caution',key:'validationSourceIntegrity'};
+ else if(report.sourceTimestampMismatch===true)value={state:'caution',key:'validationSourceCaution'};
+ else value=report.verified===true?{state:'valid',key:'validationReportValid'}:{state:'unverified',key:report.origin==='unknown'?'validationReportUnverified':'validationLegacyUnverified'};
+ if(value.state==='caution')checks.push(report.verified===true?'validationContentVerified':'validationContentUnverified');
+ if(report.timestampMismatch===true&&value.key!=='validationTimeFailed')checks.push('validationTimeFailed');
+ if(!failed&&report.sourceIntegrityFailed===true&&value.key!=='validationSourceIntegrity')checks.push('validationSourceIntegrity');
+ if(report.sourceTimestampMismatch===true&&value.key!=='validationSourceCaution')checks.push('validationSourceCaution');
+ return {...value,checks};
+}
+function validationAttemptText(outcome,attempt){
+ if(attempt.code!=='SAVE_WRONG_KIND')return tr(outcome.key);
+ const name=String(attempt.name||'').split(/[\\/]/).pop();
+ const match=/^((?:b\d+_)?save)02(_[01]\.sv)$/i.exec(name);
+ const expected=match?`${match[1]}01${match[2]}`:tr('validationScoreFile');
+ return tr(outcome.key).replace('{save}',expected);
+}
+function renderValidationPanel(){
+ const sources=fileNoticeSources();
+ for(const [slot,prefix,source] of [['current','validationCurrent',sources[0]],['comparison','validationComparison',sources[1]||null]]){
+  const value=activeValidation(source),card=$(prefix),result=$(prefix+'Result'),attempt=validationAttempts[slot];
+  card.dataset.state=value.state;$(prefix+'Active').textContent=source?`${tr('validationActive')}: ${source.name||'—'}`:'';$(prefix+'Active').hidden=!source;
+  result.dataset.state=value.state;result.textContent=tr(value.key);
+  $(prefix+'Checks').textContent=(value.checks||[]).map(key=>tr(key)).join(' ');
+  const area=$(prefix+'Attempt');area.replaceChildren();area.hidden=!attempt;
+  if(attempt){
+   const outcome=validationAttemptInfo(attempt.code);area.dataset.state=outcome.state;area.dataset.code=attempt.code;card.dataset.attemptState=outcome.state;
+   const label=document.createElement('span');label.textContent=tr('validationAttempt');
+   const name=document.createElement('strong');name.textContent=attempt.name||'—';
+   const message=document.createElement('span');message.className='validation-attempt-result';message.textContent=validationAttemptText(outcome,attempt);
+   const retained=document.createElement('p');retained.textContent=tr(source?'validationRetained':'validationNoDataFromAttempt');
+   area.append(label,name,message,retained);
+  }else{delete area.dataset.state;delete area.dataset.code;delete card.dataset.attemptState;}
+ }
+ $('clearComparisonAttempt').hidden=!!comparison||!validationAttempts.comparison;
+ $('clearComparisonAttempt').disabled=desktopBusy;
+}
+function localizedPayloadWarning(message){
+ let match;
+ if((match=/^Legacy v(.+?) schema recognized; generator, exact version, generation time, and integrity are unverified\.$/.exec(message)))return tr('legacySchemaWarning').replace('{version}',match[1]);
+ if(message==='This legacy format did not record total judgment counts or FP flags. Note counts remain unavailable; missing language titles use the local catalog.')return tr('legacyFieldsWarning');
+ if((match=/^(\d+) chart record\(s\) have an unexpected structure; unavailable fields remain unknown in the full report\.$/.exec(message)))return tr('recordStructureWarning').replace('{n}',match[1]);
+ if((match=/^(\d+) eligible chart\(s\) lack official total judgment counts\. Their points are retained; note-weighted means including them are unavailable\.$/.exec(message)))return tr('missingCountsWarning').replace('{n}',match[1]);
+ if((match=/^Missing judgment counts, for example: (.*)$/.exec(message)))return tr('missingCountExamples').replace('{examples}',match[1]);
+ return message;
+}
+function renderPayloadWarnings(){
+ const area=$('warnings');area.textContent=w.map(message=>localizedPayloadWarning(String(message))).join(' ');area.style.display=w.length?'block':'none';
+}
+function renderDesktopStatus(){
+ const attempt=desktopErrorScope&&validationAttempts[desktopErrorScope];
+ const coveredError=desktopError&&attempt&&attempt.code===desktopErrorCode;
+ const text=desktopErrorCode==='WEB_SAVE_SERVICE'||desktopErrorCode==='WEB_ENGINE'?desktopError:desktopBusy?(desktopMessage||tr('working')):(coveredError?'':desktopError||desktopMessage);
+ $('desktopStatus').textContent=text;$('desktopStatus').style.display=text?'block':'none';
+}
+function showDesktopStatus(status){
+ if(!window.document)return;
+ desktopStateRevision++;
+ updateAppInfo(status);
+ if(Object.prototype.hasOwnProperty.call(status,'busy'))desktopBusy=Boolean(status.busy);
+ if(Object.prototype.hasOwnProperty.call(status,'error')){desktopError=String(status.error||'');desktopErrorCode=status.errorCode||null;desktopErrorScope=status.errorScope||null;}
+ if(Object.prototype.hasOwnProperty.call(status,'message'))desktopMessage=String(status.message||'');else if(!desktopBusy)desktopMessage='';
+ if(status.validationAttempts&&typeof status.validationAttempts==='object')for(const slot of ['current','comparison']){
+  if(!Object.prototype.hasOwnProperty.call(status.validationAttempts,slot))continue;
+  const attempt=status.validationAttempts[slot];validationAttempts[slot]=attempt&&typeof attempt.code==='string'?{code:attempt.code,name:String(attempt.name||'')}:null;
+ }
+ // Comparison data changes only on its dedicated channel, never compact status.
+ for(const id of ['openSourceButton','compareButton','comparisonOpacity','statisticsButton','exportCSV','exportPNG','languageSelect'])$(id).disabled=desktopBusy;
+ $('closeComparisonButton').disabled=desktopBusy||!comparison;
+ renderExportAvailability();renderValidationPanel();renderDesktopStatus();
+ if(!statsSession&&translations[status.language]&&status.language!==language){$('languageSelect').value=status.language;applyLanguage(false);}
+}
+async function runDesktopAction(method){
+ if(statsSession||desktopBusy)return;
+ const requestedComparisonRevision=comparisonRevision,requestedStatusRevision=desktopStateRevision,requestedLanguage=language;
+ const changesComparison=method==='selectComparison'||method==='closeComparison';
+ try{
+  const result=await window.analyzerWeb[method]();
+  // Dedicated events may arrive before IPC replies. A later close, selection or
+  // source replacement must not be undone by an earlier request's reply.
+  if(changesComparison&&comparisonRevision!==requestedComparisonRevision)return;
+  if(result?.error&&desktopStateRevision===requestedStatusRevision&&language===requestedLanguage)showDesktopStatus({error:result.error,errorCode:result.code||null});
+  if(changesComparison&&result?.ok&&Object.prototype.hasOwnProperty.call(result,'comparison'))acceptComparison(result.comparison);
+ }catch(error){if((!changesComparison||comparisonRevision===requestedComparisonRevision)&&desktopStateRevision===requestedStatusRevision&&language===requestedLanguage)showDesktopStatus({error:String(error.message||error)});}
+}
+if(window.analyzerWeb){
+ $('sourceHelp').hidden=false;
+ for(const [id,method] of [['openSourceButton','openSource'],['compareButton','selectComparison'],['closeComparisonButton','closeComparison'],['clearComparisonAttempt','closeComparison']]){
+  if(id!=='clearComparisonAttempt')$(id).hidden=false;$(id).addEventListener('click',()=>{void runDesktopAction(method);});
+ }
+ window.analyzerWeb.onStatus(showDesktopStatus);
+ window.analyzerWeb.onComparisonChanged(acceptComparison);
+ const requestedComparisonRevision=comparisonRevision,requestedComparisonStatusRevision=desktopStateRevision,requestedComparisonLanguage=$('languageSelect').value;
+ window.analyzerWeb.getComparison().then(next=>{if(window.document&&comparisonRevision===requestedComparisonRevision)acceptComparison(next);}).catch(error=>{if(window.document&&comparisonRevision===requestedComparisonRevision&&desktopStateRevision===requestedComparisonStatusRevision&&language===requestedComparisonLanguage)showDesktopStatus({error:String(error.message||error)});});
+ window.analyzerWeb.onLanguageChanged(next=>{if(!statsSession&&translations[next]&&next!==language){$('languageSelect').value=next;applyLanguage(false);}});
+ const requestedRevision=desktopStateRevision,requestedStateLanguage=$('languageSelect').value;
+ window.analyzerWeb.getState().then(status=>{if(!window.document)return;updateAppInfo(status);if(desktopStateRevision===requestedRevision&&language===requestedStateLanguage)showDesktopStatus(status);}).catch(error=>{if(window.document&&desktopStateRevision===requestedRevision&&language===requestedStateLanguage)showDesktopStatus({error:String(error.message||error)});});
+}
+connect();applyLanguage();
+})();
+</script>
+</body>
+</html>
