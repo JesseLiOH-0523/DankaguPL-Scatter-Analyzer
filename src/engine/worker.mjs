@@ -1,11 +1,11 @@
-import {readReport} from './report.mjs';
+import {readReport} from './report.mjs?ui=report-verification';
 
 // Files only cross the local worker boundary. This module performs no network requests.
 self.onmessage = async ({data}) => {
-  const {id, op, file} = data ?? {};
+  const {id, op, file, prepareStampCheck} = data ?? {};
   try {
     if (op === 'load') {
-      const payload = await readReport(file);
+      const payload = await readReport(file, {prepareStampCheck});
       self.postMessage({id, ok:true, payload});
     } else if (op === 'export') {
       if (!(file instanceof Blob) || typeof file.name !== 'string' || !file.name.toLowerCase().endsWith('.csv')) {
