@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Analyze chart accuracy and compare two players. Open CSV reports locally or choose the private reader for game saves.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; frame-src 'self'; connect-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Scatter Analyzer · DankaguPL Lab</title>
+  <link rel="stylesheet" href="./app.css">
+  <script src="./config.js"></script>
+  <script src="./browser.js" defer></script>
+</head>
+<body>
+  <main id="start">
+    <header>
+      <a class="back" href="https://jesselioh.github.io/dankagu/#scatter-analyzer">‹ DankaguPL Lab</a>
+      <label class="language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18M5 6.5h14M5 17.5h14"/></svg><select id="language" aria-label="Language"><option value="en">English</option><option value="ja">日本語</option><option value="zh-CN">简体中文</option></select></label>
+    </header>
+    <section class="intro" aria-labelledby="title">
+      <div class="heading">
+        <p class="eyebrow">DankaguPL Lab</p>
+        <h1 id="title">Scatter Analyzer</h1>
+        <p class="lede" data-text="intro">Explore your chart accuracy by difficulty. Open a second report to track your progress or compare scores with another player.</p>
+      </div>
+      <div class="picker">
+        <button id="browse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8Z"/><path d="M3 10h18"/></svg><span data-text="browse">Open save or report…</span></button>
+        <p class="detail" data-text="formats">CSV reports open locally. Game saves use the private save reader after your confirmation.</p>
+        <div id="message" class="message" role="status" aria-live="polite" hidden></div>
+        <div id="error" class="error" role="alert" hidden></div>
+      </div>
+      <div class="guide"><h2 data-text="need">Starting with a game save?</h2><p data-text="guide">Open your .sv file in the Windows app and choose Export full report. Then open that CSV here.</p><a href="https://jesselioh.github.io/dankagu/#scatter-analyzer" data-text="windows">Find the Windows download</a></div>
+    </section>
+    <footer>Scatter Analyzer v1.9.2</footer>
+    <noscript>This analyzer requires JavaScript to read your report locally.</noscript>
+  </main>
+  <dialog id="consent" aria-labelledby="consent-title" aria-describedby="consent-body consent-destination">
+    <form method="dialog">
+      <h2 id="consent-title" data-text="consentTitle">Send this game save for analysis?</h2>
+      <p id="consent-body" data-text="consentBody">The private save reader will receive this file, return its chart results, and discard it after analysis.</p>
+      <p class="chosen"><strong id="chosen-name"></strong><span id="consent-destination"></span></p>
+      <p data-text="localOption">To keep this save on your device, export a CSV with the Windows app and open the CSV here.</p>
+      <div class="dialog-actions"><button id="cancel-upload" type="button" class="secondary" data-text="cancel" autofocus>Cancel</button><button id="allow-upload" type="button" data-text="allow">Send this save</button></div>
+    </form>
+  </dialog>
+  <input id="file" type="file" accept=".csv,.sv" hidden>
+</body>
+</html>
