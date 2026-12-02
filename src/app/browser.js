@@ -256,7 +256,12 @@
       }
       const data = result.payload;
       if (!data?.metadata || !Array.isArray(data.data) || !Array.isArray(data.warnings)) throw new Error();
-      return {...data, metadata:{...data.metadata, source_name:file.name, source_type:'save'}};
+      const artifact = data.csvReport;
+      const csvReport = typeof artifact?.filename === 'string' &&
+        /^[^/\\\u0000-\u001f\u007f]{1,200}\.csv$/i.test(artifact.filename) &&
+        typeof artifact.text === 'string' &&
+        /^\ufeff?[^\r\n]*,validation_stamp\r?\n/.test(artifact.text) ? artifact : null;
+      return {...data, csvReport, metadata:{...data.metadata, source_name:file.name, source_type:'save'}};
     } catch (error) {
       if (typeof error.code === 'string') throw error;
       throw Object.assign(new Error(), {code:'WEB_SAVE_SERVICE'});
@@ -278,7 +283,7 @@
     const next = document.createElement('iframe');
     next.id = 'graph-frame';
     next.title = strings[language].dashboard;
-    next.src = './dashboard.html?ui=csv-download&lang=' + encodeURIComponent(language);
+    next.src = './dashboard.html?ui=csv-stamp&lang=' + encodeURIComponent(language);
     if (graph) graph.replaceWith(next);
     else document.body.append(next);
     graph = next;
@@ -320,7 +325,7 @@
     return Promise.resolve({ok:true, comparison:null});
   }
   function canExportSave() {
-    return current?.metadata.source_type === 'save' && Array.isArray(current.reportRows);
+    return current?.metadata.source_type === 'save' && (Boolean(current.csvReport) || Array.isArray(current.reportRows));
   }
   function csvCell(value) {
     let cell = String(value ?? '');
@@ -350,11 +355,14 @@
   async function exportReport() {
     if (busy || (!currentFile && !canExportSave())) return {ok:false};
     try {
-      if (canExportSave()) {
+      if (currentFile) {
+        downloadBlob(currentFile, currentFile.name);
+      } else if (current.csvReport) {
+        const { text, filename } = current.csvReport;
+        downloadBlob(new Blob([text], { type: 'text/csv;charset=utf-8' }), filename);
+      } else {
         const timestamp = new Date().toISOString().replaceAll(':', '-');
         downloadBlob(createReportBlob(current.reportRows), `DankaguPL_Web_report_${timestamp}.csv`);
-      } else {
-        downloadBlob(currentFile, currentFile.name);
       }
       return {ok:true};
     } catch {
@@ -368,7 +376,8 @@
       getState: async () => state(), getComparison: async () => comparisonView(), setLanguage,
       openSource: () => pick('current'), selectComparison: () => pick('comparison'), closeComparison,
       onStatus: fn => callbacks.set('status', fn), onComparisonChanged: fn => callbacks.set('comparison', fn),
-      onLanguageChanged: fn => callbacks.set('language', fn), canExportSave: canExportSave(), exportReport
+      onLanguageChanged: fn => callbacks.set('language', fn), canExportSave: canExportSave(),
+      saveExportStamped: Boolean(current.csvReport), exportReport
     };
   };
   fileInput.addEventListener('change', () => { void load(fileInput.files[0], picking); });
