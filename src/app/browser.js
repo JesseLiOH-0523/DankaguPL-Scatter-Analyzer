@@ -2,6 +2,9 @@
 
 (() => {
   const info = { version: '1.9.2', supportedDlc: 17 };
+  // Keep the same unsigned report columns as the web and desktop CSV readers.
+  const reportColumns = ['music_id', 'chart_id', 'mode', 'difficulty', 'level', 'accuracy', 'status', 'score',
+    'play_count', 'clear_count', 'max_combo', 'note_count', 'official', 'frame_perfect', 'title_ja', 'title_zh_cn', 'title_en'];
   const strings = {
     en: {
       intro: 'Explore your chart accuracy by difficulty. Open a second report to track your progress or compare scores with another player.',
@@ -12,19 +15,24 @@
       pathStep1: 'Copy the path, then choose Open save or report…',
       pathStep2: 'In the file picker, press Ctrl+L, paste with Ctrl+V, then press Enter.',
       pathStep3: 'Open the numbered folder for your Steam account. Select save01_0.sv or save01_1.sv. For the B181 beta, select b181_save01_0.sv or b181_save01_1.sv. If both files for your version exist, choose the most recently modified one.',
-      privacyTitle: 'Privacy notice', privacyClose: 'Close',
-      privacyCsvTitle: 'CSV reports',
-      privacyCsv: 'Your browser reads the selected CSV on your device. Its contents are never uploaded, including when you compare two reports.',
-      privacySaveTitle: 'Game saves (.sv)',
-      privacySave: 'For each save, the analyzer shows the filename and the receiving service. Only when you choose “Send this save” does it send that file and its name over HTTPS. The service validates and decodes the save in memory, then returns the chart results and validation details to your browser. Cancel to keep the file on your device.',
-      privacyUseTitle: 'Storage and sharing',
-      privacyRetention: 'The analyzer reads your files without changing them. The save reader does not store copies of saves or results after processing. Reloading or closing the page clears the loaded results from the viewer.',
-      privacySharing: 'Only the save reader and its hosting infrastructure process the uploaded file. The analyzer does not publish saves or scores, send them to GitHub, or share them with other players or third parties for their own use.',
+      privacyTitle: "Privacy Policy",
+      privacyClose: "Close",
+      privacySection1Heading: "Information we process",
+      privacySection1Body: "Your browser reads CSV reports on your device. When you select a game save (.sv), the confirmation dialog identifies the file and the receiving service. Only if you confirm does the browser send that file and its filename over HTTPS. Each save, including a comparison save, requires its own confirmation.",
+      privacySection2Heading: "How we use save data",
+      privacySection2Body: "The save reader validates and analyzes the file in memory to return the scores and details needed for the requested analysis. Scatter Analyzer leaves the original file untouched. We use player data to provide the analysis you request.",
+      privacySection3Heading: "Data retention",
+      privacySection3Body: "Scatter Analyzer does not save uploaded files or analysis results in a database or keep copies after processing. The web app holds loaded data in the current page. Close or reload the page to clear it. Any files you download remain where your browser saves them.",
+      privacySection4Heading: "Sharing and hosting",
+      privacySection4Body: "We do not sell player data, publish scores, or share them with other users or advertisers. On the public DankaguPL Lab site, GitHub Pages hosts the app and OpenAI Sites hosts the save reader. Save contents go only to the save reader and its hosting infrastructure for processing. The reader does not send them to GitHub. GitHub Pages logs visitor IP addresses for security. The save reader’s host may also keep standard connection and security logs.",
+      privacySection5Heading: "Your choices",
+      privacySection5Body: "Cancel the upload prompt to keep the selected save on your device. To keep a report for later, download its CSV and save it on your computer. You can reopen it here for local analysis or comparison. The browser remembers your language choice separately from your files and scores.",
       consentTitle: 'Send this game save for analysis?', consentBody: 'The private save reader will receive the selected file, return its chart results, and discard the file after analysis.',
       cancel: 'Cancel', allow: 'Send this save', destination: 'Destination',
       schema: 'Select a .sv game save or a CSV report exported by Scatter Analyzer.', format: 'This report contains unreadable columns or chart records.',
       size: 'Choose a nonempty CSV report of up to 64 MiB.', read: 'The file could not be read. Try selecting it again.',
       engine: 'The browser could not start the report reader. Reload this page in an up-to-date browser.',
+      exportFailed: 'The CSV download could not be started. Try again.',
       unavailable: 'The save reader is unavailable. Try again later or open a CSV report.',
       svSize: 'Choose a nonempty .sv save of up to 4 MiB.', save: 'This save could not be decoded. Try another copy of the game save.',
       wrongSave: 'This is a player-data save. Select {file} in the same folder to open your chart scores.', scoreSave: 'the corresponding save01 file'
@@ -38,19 +46,24 @@
       pathStep1: '复制路径，然后点击「打开存档或报告…」。',
       pathStep2: '在文件选择窗口按 Ctrl+L 定位到地址栏，按 Ctrl+V 粘贴路径，再按 Enter。',
       pathStep3: '打开以你的 Steam 账号数字 ID 命名的文件夹。正式版请选择 save01_0.sv 或 save01_1.sv，B181 测试版请选择 b181_save01_0.sv 或 b181_save01_1.sv。同一版本的两份存档都存在时，可按修改时间选择最近的一份。',
-      privacyTitle: '隐私说明', privacyClose: '关闭',
-      privacyCsvTitle: 'CSV 报告',
-      privacyCsv: '浏览器在你的设备上读取所选 CSV。即使对比两份报告，CSV 内容也不会上传。',
-      privacySaveTitle: '游戏存档（.sv）',
-      privacySave: '每次选择存档时，页面都会显示文件名和接收服务。只有点击「发送这份存档」后，浏览器才会通过 HTTPS 发送所选文件及其文件名。解析服务在内存中校验并读取存档，再将谱面成绩和校验结果返回到你的浏览器。点击「取消」即可将文件留在本机。',
-      privacyUseTitle: '保存与共享',
-      privacyRetention: 'Analyzer 仅读取文件，不会修改你的存档或报告。解析完成后，服务不会保存存档或成绩的副本。刷新或关闭页面会清除当前查看器中载入的成绩。',
-      privacySharing: '上传的存档仅由解析服务及承载它的基础设施处理。Analyzer 不会公开存档或成绩，不会将其发送到 GitHub，也不会提供给其他玩家或第三方作其他用途。',
+      privacyTitle: "隐私政策",
+      privacyClose: "关闭",
+      privacySection1Heading: "一、我们处理哪些数据",
+      privacySection1Body: "CSV 报告始终由浏览器在您的设备上读取。选择游戏存档（.sv）时，页面会显示所选文件名和接收服务。只有您明确确认发送后，浏览器才会通过 HTTPS 传输该文件及其文件名。主存档和对比存档均须逐份确认。",
+      privacySection2Heading: "二、存档数据的使用范围",
+      privacySection2Body: "解析服务仅为完成您请求的分析，在内存中校验、读取存档，并将页面所需的成绩数据和校验信息返回给您的浏览器。Scatter Analyzer 不会修改您设备中的原始文件。",
+      privacySection3Heading: "三、数据保存与清除",
+      privacySection3Body: "本工具不会将上传的存档或分析结果写入数据库，也不会在解析完成后保留副本。页面加载的数据仅供本次查看，关闭或刷新页面即可清除。您主动下载的 CSV 或图片由浏览器保存到您的设备，仍可在下载位置找到。",
+      privacySection4Heading: "四、数据共享与服务托管",
+      privacySection4Body: "本工具不会出售或公开玩家数据，也不会向其他玩家或广告服务提供这些数据。DankaguPL Lab 的公开网页由 GitHub Pages 托管，存档解析服务由 OpenAI Sites 托管。存档内容仅由解析服务及其托管基础设施处理，解析服务不会将其发送至 GitHub。GitHub Pages 会出于安全目的记录访问者的 IP 地址，解析服务的托管方也可能记录常规连接与安全日志。",
+      privacySection5Heading: "五、您可以如何选择",
+      privacySection5Body: "您可以在确认框中取消发送存档，也可以直接打开 CSV，在设备上完成分析。如需长期留存报告，请下载 CSV 并保存到自己的电脑，日后可在本工具中重新打开或用作对比。浏览器单独保存您选择的界面语言。",
       consentTitle: '发送这份游戏存档进行解析？', consentBody: '专用的存档解析服务会接收此次选择的文件，返回谱面成绩，并在解析结束后丢弃存档。',
       cancel: '取消', allow: '发送这份存档', destination: '接收服务',
       schema: '请选择 .sv 游戏存档或 Analyzer 导出的 CSV 报告。', format: '此报告的列结构或谱面成绩无法读取。',
       size: '请选择非空且不超过 64 MiB 的 CSV 报告。', read: '无法读取此文件，请重新选择。',
       engine: '浏览器无法启动报告读取器。请使用最新版浏览器重新加载此页面。',
+      exportFailed: '无法开始下载 CSV，请重试。',
       unavailable: '存档解析服务暂时不可用。请稍后重试，或打开 CSV 报告。',
       svSize: '请选择非空且不超过 4 MiB 的 .sv 存档。', save: '无法解析此存档，请尝试游戏存档的另一份副本。',
       wrongSave: '这是玩家资料存档。请选择同一文件夹内的 {file} 读取谱面成绩。', scoreSave: '对应的 save01 文件'
@@ -64,19 +77,24 @@
       pathStep1: 'パスをコピーして「セーブまたはレポートを開く…」を選びます。',
       pathStep2: 'ファイル選択画面で Ctrl+L を押し、アドレスバーに Ctrl+V で貼り付けて Enter を押します。',
       pathStep3: 'Steam アカウントの数字 ID と同名のフォルダーを開きます。通常版は save01_0.sv か save01_1.sv、B181 ベータ版は b181_save01_0.sv か b181_save01_1.sv を選んでください。同じバージョンで両方ある場合は、更新日時が新しい方を選びます。',
-      privacyTitle: 'プライバシーについて', privacyClose: '閉じる',
-      privacyCsvTitle: 'CSV レポート',
-      privacyCsv: 'CSV はお使いの端末のブラウザーで読み込みます。2つのレポートを比較する場合も、CSV の内容がアップロードされることはありません。',
-      privacySaveTitle: 'ゲームのセーブデータ（.sv）',
-      privacySave: 'セーブを選ぶたびにファイル名と送信先が表示されます。「このセーブを送信」を選ぶと、選んだファイルとその名前が HTTPS で送信されます。解析サービスはメモリー上で検証と読み取りを行い、譜面の成績と検証結果をブラウザーに返します。「キャンセル」を選ぶとファイルは送信されません。',
-      privacyUseTitle: '保存と共有',
-      privacyRetention: 'Analyzer はファイルを読み取るだけで、元のセーブやレポートを変更しません。解析後にセーブや成績のコピーをサービスに保存することはありません。ページを再読み込みするか閉じると、ビューアーに読み込んだ成績は消去されます。',
-      privacySharing: '送信されたセーブは、解析サービスとそのホスティング基盤でのみ処理されます。Analyzer がセーブや成績を公開したり、GitHub に送信したり、他のプレイヤーや第三者に別の目的で提供することはありません。',
+      privacyTitle: "プライバシーポリシー",
+      privacyClose: "閉じる",
+      privacySection1Heading: "1. 取り扱うデータ",
+      privacySection1Body: "CSV レポートは、お使いの端末のブラウザ内で読み込みます。ゲームのセーブデータ（.sv）を選択すると、ファイル名と送信先が確認画面に表示されます。同意いただいた場合に限り、ファイル本体とファイル名を HTTPS で送信します。比較用のセーブデータについても、ファイルごとに確認します。",
+      privacySection2Heading: "2. 利用目的と処理方法",
+      privacySection2Body: "送信されたセーブデータは、ご指定の分析に必要な範囲で取り扱います。解析サービスはメモリ上でファイルを検証・解析し、成績と検証結果をブラウザに返します。お使いの端末にある元のファイルを書き換えることはありません。",
+      privacySection3Heading: "3. 保存期間",
+      privacySection3Body: "アップロードされたファイルや解析結果をデータベース等に保存することはなく、処理後にサービス側で写しを保持することもありません。読み込んだデータは表示中のページでのみ使用され、ページを閉じるか再読み込みすると破棄されます。ご自身でダウンロードしたファイルは端末に残ります。",
+      privacySection4Heading: "4. 第三者への提供とホスティング",
+      privacySection4Body: "プレイヤーのデータを販売または公開することはありません。ほかの利用者や広告配信事業者にも提供しません。公開サイト DankaguPL Lab のページは GitHub Pages で、セーブデータの解析サービスは OpenAI Sites で運用しています。セーブデータの内容は解析サービスとそのホスティング基盤でのみ処理し、解析サービスから GitHub に送信することはありません。GitHub Pages はセキュリティの確保のためにアクセス元の IP アドレスを記録します。解析サービスのホスティング事業者も、通常の接続・セキュリティログを記録する場合があります。",
+      privacySection5Heading: "5. ご利用時の選択肢",
+      privacySection5Body: "送信を希望されない場合は、確認画面でキャンセルを選択してください。レポートを後から利用するには、CSV をダウンロードし、お使いのパソコンに保存してください。保存した CSV は、このツールで再度開いたり、比較に使用したりできます。表示言語の設定は、ファイルや成績とは別に、お使いのブラウザに保存されます。",
       consentTitle: 'このセーブを解析サービスに送信しますか？', consentBody: '専用の解析サービスが選択したファイルを受信し、譜面の成績を返した後、セーブデータを破棄します。',
       cancel: 'キャンセル', allow: 'このセーブを送信', destination: '送信先',
       schema: 'ゲームの .sv セーブまたは Analyzer が出力した CSV を選んでください。', format: 'レポートの列または譜面の記録を読み取れません。',
       size: '空ではない 64 MiB 以下の CSV レポートを選んでください。', read: '読み込めませんでした。ファイルを選び直してください。',
       engine: 'レポートの読み込み機能を起動できません。最新のブラウザーでこのページを再読み込みしてください。',
+      exportFailed: 'CSV のダウンロードを開始できませんでした。もう一度お試しください。',
       unavailable: 'セーブの解析サービスを利用できません。しばらくしてからもう一度試すか、CSV レポートを開いてください。',
       svSize: '空ではない 4 MiB 以下の .sv セーブを選んでください。', save: 'セーブを解析できませんでした。別のセーブのコピーをお試しください。',
       wrongSave: 'プレイヤーデータが選択されています。同じフォルダーの {file} を選択して譜面の成績を開いてください。', scoreSave: '対応する save01 ファイル'
@@ -202,6 +220,8 @@
     if (dialog.open) return;
     dialog.addEventListener('close', () => opener.focus(), {once: true});
     dialog.showModal();
+    const content = dialog.querySelector('.privacy-body');
+    if (content) content.scrollTop = 0;
     $('privacy-title').focus();
   }
   function consent(file, endpoint) {
@@ -258,7 +278,7 @@
     const next = document.createElement('iframe');
     next.id = 'graph-frame';
     next.title = strings[language].dashboard;
-    next.src = './dashboard.html?lang=' + encodeURIComponent(language);
+    next.src = './dashboard.html?ui=csv-download&lang=' + encodeURIComponent(language);
     if (graph) graph.replaceWith(next);
     else document.body.append(next);
     graph = next;
@@ -275,7 +295,7 @@
       if (!payload) return;
       if (scope === 'current') {
         current = payload;
-        currentFile = file;
+        currentFile = payload.metadata.source_type === 'csv' ? file : null;
         comparison = null;
         attempts = {current:null, comparison:null};
         errorScope = null;
@@ -299,17 +319,47 @@
     render();
     return Promise.resolve({ok:true, comparison:null});
   }
-  function downloadOriginal() {
-    if (!currentFile || busy || current?.metadata.source_type === 'save') return Promise.resolve({ok:false});
-    const url = URL.createObjectURL(currentFile);
+  function canExportSave() {
+    return current?.metadata.source_type === 'save' && Array.isArray(current.reportRows);
+  }
+  function csvCell(value) {
+    let cell = String(value ?? '');
+    // A visible prefix keeps formula-like text inert when opened in a spreadsheet.
+    if (typeof value === 'string' && (/^[\s\u200b\u2060]*[=+\-@＝＋－＠]/u.test(cell) || /^[\t\r\n]/.test(cell))) {
+      cell = '[text] ' + cell;
+    }
+    return '"' + cell.replaceAll('"', '""') + '"';
+  }
+  function createReportBlob(rows) {
+    const header = reportColumns.join(',');
+    const lines = rows.map(row => reportColumns.map(column => csvCell(row[column])).join(','));
+    return new Blob(['\ufeff', [header, ...lines].join('\r\n'), '\r\n'], { type: 'text/csv;charset=utf-8' });
+  }
+  function downloadBlob(blob, filename) {
+    const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = currentFile.name;
+    link.download = filename;
     document.body.append(link);
-    link.click();
-    link.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 60_000);
-    return Promise.resolve({ok:true});
+    try { link.click(); }
+    finally {
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }
+  }
+  async function exportReport() {
+    if (busy || (!currentFile && !canExportSave())) return {ok:false};
+    try {
+      if (canExportSave()) {
+        const timestamp = new Date().toISOString().replaceAll(':', '-');
+        downloadBlob(createReportBlob(current.reportRows), `DankaguPL_Web_report_${timestamp}.csv`);
+      } else {
+        downloadBlob(currentFile, currentFile.name);
+      }
+      return {ok:true};
+    } catch {
+      return {ok:false, error:strings[language].exportFailed};
+    }
   }
   window.createScatterBridge = frame => {
     if (!graph || frame !== graph.contentWindow) return null;
@@ -318,7 +368,7 @@
       getState: async () => state(), getComparison: async () => comparisonView(), setLanguage,
       openSource: () => pick('current'), selectComparison: () => pick('comparison'), closeComparison,
       onStatus: fn => callbacks.set('status', fn), onComparisonChanged: fn => callbacks.set('comparison', fn),
-      onLanguageChanged: fn => callbacks.set('language', fn), exportReport: downloadOriginal
+      onLanguageChanged: fn => callbacks.set('language', fn), canExportSave: canExportSave(), exportReport
     };
   };
   fileInput.addEventListener('change', () => { void load(fileInput.files[0], picking); });
