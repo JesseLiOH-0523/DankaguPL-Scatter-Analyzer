@@ -2,11 +2,15 @@
 
 Explore chart difficulty and note accuracy in *Touhou Danmaku Kagura Phantasia Lost*. Open a report to see your scores, then choose **Compare with…** to overlay a previous session or another player’s report. Hover over a point to see the matching chart in both reports.
 
-[Open DankaguPL Lab](https://jesselioh.github.io/dankagu/#scatter-analyzer) · [Windows x64 release v1.9.2](https://github.com/JesseLiOH/DankaguPL-Scatter-Analyzer/releases/tag/v1.9.2)
+[Open DankaguPL Lab](https://jesselioh.github.io/dankagu/#scatter-analyzer) · [Latest Windows x64 release](https://github.com/JesseLiOH/DankaguPL-Scatter-Analyzer/releases/latest)
 
 The web edition reads Analyzer CSVs on your device. To open a game save (`.sv`) online, confirm the prompt to send that file to the dedicated save reader. The service processes the save in memory, returns the analysis to your browser and discards the file. For fully local save analysis, download the Windows edition.
 
-For imported CSVs, the web reader checks the table structure. Desktop report-stamp verification is available in the Windows app. Download CSV exports the current save’s analyzed chart records, including rows hidden by filters. Reports from the hosted save reader include a validation stamp that Windows v1.9.2 can verify. Windows may separately flag the file modification time because the browser sets it when saving the download. You can reopen these reports in the web viewer for comparison. Downloading an imported CSV returns the original file. Report rows supply the chart names and ratings. You can filter by key mode, difficulty, achievement, chart rating, accuracy and Music ID. **Statistics** uses the points within the active chart filters. The **Change** column shows the difference in percentage points between the two reports.
+The hosted web analyzer and Windows v1.9.3 can both verify validation stamps from either edition. The web analyzer computes the CSV’s SHA-256 digest locally and sends the digest, encrypted stamp, row count, and report format to its validation service. The CSV itself stays on your device. An unsigned report or an unavailable service leaves the report unverified. Readable reports with altered contents open with an integrity warning.
+
+**Download CSV** exports the current save’s analyzed chart records, including rows hidden by filters. Reports from the hosted save reader include a validation stamp. Windows displays the signed generation time separately from the browser’s local file modification time. Downloading an imported CSV returns the original file.
+
+Report rows supply the chart names and ratings. You can filter by key mode, difficulty, achievement, chart rating, accuracy and Music ID. **Statistics** uses the points within the active chart filters. The **Change** column shows the difference in percentage points between the two reports.
 
 ## Run locally
 
@@ -16,7 +20,7 @@ Serve the repository with any static HTTP server. For example, from its root run
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Self-hosting the static viewer is sufficient for CSV reports. To accept game saves on your own site, set the save endpoint in `src/app/config.js` to the HTTPS URL of a compatible save reader. Allow your site’s origin in the reader’s CORS configuration.
+Self-hosting the static viewer is sufficient to read CSV reports. To accept game saves and verify report stamps on your site, set the save endpoint in `src/app/config.js` to the HTTPS `/analyze` URL of a compatible service. The viewer uses `/verify-report` on the same origin for validation. Allow your site’s origin in the service’s CORS configuration.
 
 For a first comparison, generate two small reports with invented chart titles and results. Open `demo-reports/current.csv` in the viewer and select `demo-reports/previous.csv` as the comparison. These examples use the unsigned legacy CSV format, so their validation status is *unverified*.
 
