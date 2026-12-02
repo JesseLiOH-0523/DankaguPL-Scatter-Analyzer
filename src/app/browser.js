@@ -5,62 +5,83 @@
   const strings = {
     en: {
       intro: 'Explore your chart accuracy by difficulty. Open a second report to track your progress or compare scores with another player.',
-      browse: 'Open CSV report…', formats: 'Choose a CSV exported by Scatter Analyzer. Your report stays in this browser.',
-      need: 'Starting with a game save?', guide: 'Open your .sv file in the Windows app and choose Export full report. Then open that CSV here.',
-      windows: 'Find the Windows download', language: 'Language', loading: 'Reading report…', dashboard: 'Accuracy scatter plot',
-      schema: 'Choose a CSV report exported by Scatter Analyzer.', format: 'This report contains unreadable columns or chart records.',
+      browse: 'Open save or report…', formats: 'CSV reports open locally. Game saves use the private save reader after your confirmation.',
+      language: 'Language', loading: 'Reading file…', dashboard: 'Accuracy scatter plot',
+      pathTitle: 'Typical Windows save location', copy: 'Copy path', copied: 'Path copied.',
+      copyManually: 'The path is selected. Press Ctrl+C or use your device’s Copy command.',
+      pathStep1: 'Copy the path, then choose Open save or report…',
+      pathStep2: 'In the file picker, press Ctrl+L, paste with Ctrl+V, then press Enter.',
+      pathStep3: 'Open the numbered folder for your Steam account. Select save01_0.sv or save01_1.sv. For the B181 beta, select b181_save01_0.sv or b181_save01_1.sv. If both files for your version exist, choose the most recently modified one.',
+      privacyTitle: 'Privacy notice', privacyClose: 'Close',
+      privacyCsvTitle: 'CSV reports',
+      privacyCsv: 'Your browser reads the selected CSV on your device. Its contents are never uploaded, including when you compare two reports.',
+      privacySaveTitle: 'Game saves (.sv)',
+      privacySave: 'For each save, the analyzer shows the filename and the receiving service. Only when you choose “Send this save” does it send that file and its name over HTTPS. The service validates and decodes the save in memory, then returns the chart results and validation details to your browser. Cancel to keep the file on your device.',
+      privacyUseTitle: 'Storage and sharing',
+      privacyRetention: 'The analyzer reads your files without changing them. The save reader does not store copies of saves or results after processing. Reloading or closing the page clears the loaded results from the viewer.',
+      privacySharing: 'Only the save reader and its hosting infrastructure process the uploaded file. The analyzer does not publish saves or scores, send them to GitHub, or share them with other players or third parties for their own use.',
+      consentTitle: 'Send this game save for analysis?', consentBody: 'The private save reader will receive the selected file, return its chart results, and discard the file after analysis.',
+      cancel: 'Cancel', allow: 'Send this save', destination: 'Destination',
+      schema: 'Select a .sv game save or a CSV report exported by Scatter Analyzer.', format: 'This report contains unreadable columns or chart records.',
       size: 'Choose a nonempty CSV report of up to 64 MiB.', read: 'The file could not be read. Try selecting it again.',
-      engine: 'The browser could not start the report reader. Reload this page in an up-to-date browser.'
+      engine: 'The browser could not start the report reader. Reload this page in an up-to-date browser.',
+      unavailable: 'The save reader is unavailable. Try again later or open a CSV report.',
+      svSize: 'Choose a nonempty .sv save of up to 4 MiB.', save: 'This save could not be decoded. Try another copy of the game save.',
+      wrongSave: 'This is a player-data save. Select {file} in the same folder to open your chart scores.', scoreSave: 'the corresponding save01 file'
     },
     'zh-CN': {
       intro: '按谱面等级查看准确度。打开第二份报告，可以追踪自己的进步，也可以和其他玩家逐谱对比。',
-      browse: '打开 CSV 报告…', formats: '请选择 Scatter Analyzer 导出的 CSV。报告只在当前浏览器中读取。',
-      need: '手里是游戏存档？', guide: '在 Windows 版中打开 .sv 存档，选择「导出完整报告」，再在这里打开导出的 CSV。',
-      windows: '前往 Windows 版下载页', language: '语言', loading: '正在读取报告…', dashboard: '准确度散点图',
-      schema: '请选择 Scatter Analyzer 导出的 CSV 报告。', format: '此报告的列结构或谱面成绩无法读取。',
+      browse: '打开存档或报告…', formats: 'CSV 报告在浏览器本地读取。打开游戏存档时，会先征得你的同意，再由专用服务解析。',
+      language: '语言', loading: '正在读取文件…', dashboard: '准确度散点图',
+      pathTitle: 'Windows 存档的常用位置', copy: '复制路径', copied: '路径已复制。',
+      copyManually: '路径已选中。请按 Ctrl+C，或使用设备上的「复制」命令。',
+      pathStep1: '复制路径，然后点击「打开存档或报告…」。',
+      pathStep2: '在文件选择窗口按 Ctrl+L 定位到地址栏，按 Ctrl+V 粘贴路径，再按 Enter。',
+      pathStep3: '打开以你的 Steam 账号数字 ID 命名的文件夹。正式版请选择 save01_0.sv 或 save01_1.sv，B181 测试版请选择 b181_save01_0.sv 或 b181_save01_1.sv。同一版本的两份存档都存在时，可按修改时间选择最近的一份。',
+      privacyTitle: '隐私说明', privacyClose: '关闭',
+      privacyCsvTitle: 'CSV 报告',
+      privacyCsv: '浏览器在你的设备上读取所选 CSV。即使对比两份报告，CSV 内容也不会上传。',
+      privacySaveTitle: '游戏存档（.sv）',
+      privacySave: '每次选择存档时，页面都会显示文件名和接收服务。只有点击「发送这份存档」后，浏览器才会通过 HTTPS 发送所选文件及其文件名。解析服务在内存中校验并读取存档，再将谱面成绩和校验结果返回到你的浏览器。点击「取消」即可将文件留在本机。',
+      privacyUseTitle: '保存与共享',
+      privacyRetention: 'Analyzer 仅读取文件，不会修改你的存档或报告。解析完成后，服务不会保存存档或成绩的副本。刷新或关闭页面会清除当前查看器中载入的成绩。',
+      privacySharing: '上传的存档仅由解析服务及承载它的基础设施处理。Analyzer 不会公开存档或成绩，不会将其发送到 GitHub，也不会提供给其他玩家或第三方作其他用途。',
+      consentTitle: '发送这份游戏存档进行解析？', consentBody: '专用的存档解析服务会接收此次选择的文件，返回谱面成绩，并在解析结束后丢弃存档。',
+      cancel: '取消', allow: '发送这份存档', destination: '接收服务',
+      schema: '请选择 .sv 游戏存档或 Analyzer 导出的 CSV 报告。', format: '此报告的列结构或谱面成绩无法读取。',
       size: '请选择非空且不超过 64 MiB 的 CSV 报告。', read: '无法读取此文件，请重新选择。',
-      engine: '浏览器无法启动报告读取器。请使用最新版浏览器重新加载此页面。'
+      engine: '浏览器无法启动报告读取器。请使用最新版浏览器重新加载此页面。',
+      unavailable: '存档解析服务暂时不可用。请稍后重试，或打开 CSV 报告。',
+      svSize: '请选择非空且不超过 4 MiB 的 .sv 存档。', save: '无法解析此存档，请尝试游戏存档的另一份副本。',
+      wrongSave: '这是玩家资料存档。请选择同一文件夹内的 {file} 读取谱面成绩。', scoreSave: '对应的 save01 文件'
     },
     ja: {
       intro: '譜面レベルごとの精度を確認できます。2つ目のレポートを開くと、過去の記録やほかのプレイヤーの成績と譜面ごとに比較できます。',
-      browse: 'CSV レポートを開く…', formats: 'Scatter Analyzer から出力した CSV を選んでください。レポートはこのブラウザー内で読み込みます。',
-      need: 'ゲームのセーブデータを使うには', guide: 'Windows 版で .sv セーブを開き、「完全なレポートを出力」で作成した CSV をここで開いてください。',
-      windows: 'Windows 版のダウンロードページへ', language: '言語', loading: 'レポートを読み込み中…', dashboard: '精度の散布図',
-      schema: 'Scatter Analyzer が出力した CSV レポートを選んでください。', format: 'レポートの列または譜面の記録を読み取れません。',
+      browse: 'セーブまたはレポートを開く…', formats: 'CSV レポートはブラウザー内で読み込みます。ゲームのセーブは、確認後に専用サービスで解析します。',
+      language: '言語', loading: 'ファイルを読み込み中…', dashboard: '精度の散布図',
+      pathTitle: 'Windows での一般的なセーブデータの保存場所', copy: 'パスをコピー', copied: 'パスをコピーしました。',
+      copyManually: 'パスを選択しました。Ctrl+C を押すか、端末の「コピー」を選んでください。',
+      pathStep1: 'パスをコピーして「セーブまたはレポートを開く…」を選びます。',
+      pathStep2: 'ファイル選択画面で Ctrl+L を押し、アドレスバーに Ctrl+V で貼り付けて Enter を押します。',
+      pathStep3: 'Steam アカウントの数字 ID と同名のフォルダーを開きます。通常版は save01_0.sv か save01_1.sv、B181 ベータ版は b181_save01_0.sv か b181_save01_1.sv を選んでください。同じバージョンで両方ある場合は、更新日時が新しい方を選びます。',
+      privacyTitle: 'プライバシーについて', privacyClose: '閉じる',
+      privacyCsvTitle: 'CSV レポート',
+      privacyCsv: 'CSV はお使いの端末のブラウザーで読み込みます。2つのレポートを比較する場合も、CSV の内容がアップロードされることはありません。',
+      privacySaveTitle: 'ゲームのセーブデータ（.sv）',
+      privacySave: 'セーブを選ぶたびにファイル名と送信先が表示されます。「このセーブを送信」を選ぶと、選んだファイルとその名前が HTTPS で送信されます。解析サービスはメモリー上で検証と読み取りを行い、譜面の成績と検証結果をブラウザーに返します。「キャンセル」を選ぶとファイルは送信されません。',
+      privacyUseTitle: '保存と共有',
+      privacyRetention: 'Analyzer はファイルを読み取るだけで、元のセーブやレポートを変更しません。解析後にセーブや成績のコピーをサービスに保存することはありません。ページを再読み込みするか閉じると、ビューアーに読み込んだ成績は消去されます。',
+      privacySharing: '送信されたセーブは、解析サービスとそのホスティング基盤でのみ処理されます。Analyzer がセーブや成績を公開したり、GitHub に送信したり、他のプレイヤーや第三者に別の目的で提供することはありません。',
+      consentTitle: 'このセーブを解析サービスに送信しますか？', consentBody: '専用の解析サービスが選択したファイルを受信し、譜面の成績を返した後、セーブデータを破棄します。',
+      cancel: 'キャンセル', allow: 'このセーブを送信', destination: '送信先',
+      schema: 'ゲームの .sv セーブまたは Analyzer が出力した CSV を選んでください。', format: 'レポートの列または譜面の記録を読み取れません。',
       size: '空ではない 64 MiB 以下の CSV レポートを選んでください。', read: '読み込めませんでした。ファイルを選び直してください。',
-      engine: 'レポートの読み込み機能を起動できません。最新のブラウザーでこのページを再読み込みしてください。'
+      engine: 'レポートの読み込み機能を起動できません。最新のブラウザーでこのページを再読み込みしてください。',
+      unavailable: 'セーブの解析サービスを利用できません。しばらくしてからもう一度試すか、CSV レポートを開いてください。',
+      svSize: '空ではない 4 MiB 以下の .sv セーブを選んでください。', save: 'セーブを解析できませんでした。別のセーブのコピーをお試しください。',
+      wrongSave: 'プレイヤーデータが選択されています。同じフォルダーの {file} を選択して譜面の成績を開いてください。', scoreSave: '対応する save01 ファイル'
     }
   };
-  Object.assign(strings.en, {
-    browse:'Open save or report…', formats:'CSV reports open locally. Game saves use the private save reader after your confirmation.',
-    need:'Where are my scores?', guide:'Select save01_0.sv or save01_1.sv from your game’s save folder (b181_save01 for the beta). To keep a save on your device, export a CSV in the Windows app and open that here.',
-    consentTitle:'Send this game save for analysis?', consentBody:'The private save reader will receive the selected file, return its chart results, and discard the file after analysis.',
-    localOption:'To keep this save on your device, export a CSV with the Windows app and open the CSV here.',
-    cancel:'Cancel',allow:'Send this save',destination:'Destination',loading:'Reading file…',schema:'Select a .sv game save or a CSV report exported by Scatter Analyzer.',
-    unavailable:'The private save reader is unavailable. You can use the Windows app or open an exported CSV here.',
-    svSize:'Choose a nonempty .sv save of up to 4 MiB.',save:'This save could not be decoded. Try another copy of the game save.',
-    wrongSave:'This is a player-data save. Select {file} in the same folder to open your chart scores.',scoreSave:'the corresponding save01 file'
-  });
-  Object.assign(strings['zh-CN'], {
-    browse:'打开存档或报告…',formats:'CSV 报告在浏览器本地读取。打开游戏存档时，会先征得你的同意，再由专用服务解析。',
-    need:'从哪里找到成绩？',guide:'在游戏存档文件夹选择 save01_0.sv 或 save01_1.sv（B181 测试版使用 b181_save01）。也可以在 Windows 版中导出 CSV，在这里本地打开。',
-    consentTitle:'发送这份游戏存档进行解析？',consentBody:'专用的存档解析服务会接收此次选择的文件，返回谱面成绩，并在解析结束后丢弃存档。',
-    localOption:'如果想让存档留在设备上，可以用 Windows 版导出 CSV，然后在这里本地打开。',
-    cancel:'取消',allow:'发送这份存档',destination:'接收服务',loading:'正在读取文件…',schema:'请选择 .sv 游戏存档或 Analyzer 导出的 CSV 报告。',
-    unavailable:'暂时无法使用存档解析服务。可以使用 Windows 版，或在这里打开已导出的 CSV。',
-    svSize:'请选择非空且不超过 4 MiB 的 .sv 存档。',save:'无法解析此存档，请尝试游戏存档的另一份副本。',
-    wrongSave:'这是玩家资料存档。请选择同一文件夹内的 {file} 读取谱面成绩。',scoreSave:'对应的 save01 文件'
-  });
-  Object.assign(strings.ja, {
-    browse:'セーブまたはレポートを開く…',formats:'CSV レポートはブラウザー内で読み込みます。ゲームのセーブは、確認後に専用サービスで解析します。',
-    need:'成績を開くには',guide:'ゲームのセーブフォルダーから save01_0.sv または save01_1.sv を選びます（B181 ベータ版は b181_save01）。Windows 版で出力した CSV はここでローカルに開けます。',
-    consentTitle:'このセーブを解析サービスに送信しますか？',consentBody:'専用の解析サービスが選択したファイルを受信し、譜面の成績を返した後、セーブデータを破棄します。',
-    localOption:'セーブデータを端末内に留めたい場合は、Windows 版で CSV を出力し、ここで開いてください。',
-    cancel:'キャンセル',allow:'このセーブを送信',destination:'送信先',loading:'ファイルを読み込み中…',schema:'ゲームの .sv セーブまたは Analyzer が出力した CSV を選んでください。',
-    unavailable:'セーブ解析サービスを利用できません。Windows 版を使うか、出力済みの CSV をここで開いてください。',
-    svSize:'空ではない 4 MiB 以下の .sv セーブを選んでください。',save:'セーブを解析できませんでした。別のセーブのコピーをお試しください。',
-    wrongSave:'プレイヤーデータが選択されています。譜面の成績は同じフォルダーの {file} から読み込んでください。',scoreSave:'対応する save01 ファイル'
-  });
   const $ = id => document.getElementById(id);
   const fileInput = $('file');
   const languageKey = 'dankagupl.scatter.language';
@@ -73,6 +94,7 @@
   let language = initialLanguage();
   let current = null, comparison = null, currentFile = null, graph = null, reader = null;
   let busy = false, picking = 'current', errorScope = null, pending = null, nextId = 0;
+  let copyStatus = '';
   let attempts = { current: null, comparison: null };
   const callbacks = new Map();
 
@@ -104,7 +126,11 @@
     document.documentElement.lang = language;
     $('language').value = language;
     $('language').setAttribute('aria-label', words.language);
-    for (const node of document.querySelectorAll('[data-text]')) node.textContent = words[node.dataset.text];
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const text = words[node.dataset.text];
+      if (text !== undefined) node.textContent = text;
+    }
+    if ($('copy-status')) $('copy-status').textContent = words[copyStatus] || '';
     $('browse').disabled = busy;
     $('message').hidden = !busy;
     $('message').textContent = busy ? words.loading : '';
@@ -157,6 +183,26 @@
       const endpoint = new URL(window.scatterConfig?.saveEndpoint);
       return endpoint.protocol === 'https:' && !endpoint.username && !endpoint.password ? endpoint : null;
     } catch { return null; }
+  }
+  async function copySavePath() {
+    const field = $('save-path');
+    try {
+      await navigator.clipboard.writeText(field.value);
+      copyStatus = 'copied';
+    } catch {
+      field.focus();
+      field.select();
+      copyStatus = 'copyManually';
+    }
+    $('copy-status').textContent = strings[language][copyStatus];
+  }
+  function showPrivacy(event) {
+    const dialog = $('privacy');
+    const opener = event.currentTarget;
+    if (dialog.open) return;
+    dialog.addEventListener('close', () => opener.focus(), {once: true});
+    dialog.showModal();
+    $('privacy-title').focus();
   }
   function consent(file, endpoint) {
     const dialog = $('consent');
@@ -278,5 +324,9 @@
   fileInput.addEventListener('change', () => { void load(fileInput.files[0], picking); });
   $('browse').addEventListener('click', () => { void pick('current'); });
   $('language').addEventListener('change', () => { void setLanguage($('language').value); });
+  $('copy-path')?.addEventListener('click', copySavePath);
+  $('privacy-open')?.addEventListener('click', showPrivacy);
+  $('consent-privacy')?.addEventListener('click', showPrivacy);
+  $('privacy-close')?.addEventListener('click', () => $('privacy').close());
   render();
 })();
