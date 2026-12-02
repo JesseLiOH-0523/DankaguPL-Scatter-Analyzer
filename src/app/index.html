@@ -7,9 +7,9 @@
   <meta name="description" content="Analyze chart accuracy and compare two players. Open CSV reports locally or choose the private reader for game saves.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; frame-src 'self'; connect-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Scatter Analyzer · DankaguPL Lab</title>
-  <link rel="stylesheet" href="./app.css">
+  <link rel="stylesheet" href="./app.css?ui=save-location">
   <script src="./config.js"></script>
-  <script src="./browser.js" defer></script>
+  <script src="./browser.js?ui=save-location" defer></script>
 </head>
 <body>
   <main id="start">
@@ -24,12 +24,27 @@
         <p class="lede" data-text="intro">Explore your chart accuracy by difficulty. Open a second report to track your progress or compare scores with another player.</p>
       </div>
       <div class="picker">
-        <button id="browse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8Z"/><path d="M3 10h18"/></svg><span data-text="browse">Open save or report…</span></button>
+        <div class="file-actions">
+          <button id="browse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8Z"/><path d="M3 10h18"/></svg><span data-text="browse">Open save or report…</span></button>
+          <button id="privacy-open" type="button" class="quiet-button" aria-haspopup="dialog" aria-controls="privacy" data-text="privacyTitle">Privacy notice</button>
+        </div>
         <p class="detail" data-text="formats">CSV reports open locally. Game saves use the private save reader after your confirmation.</p>
         <div id="message" class="message" role="status" aria-live="polite" hidden></div>
         <div id="error" class="error" role="alert" hidden></div>
       </div>
-      <div class="guide"><h2 data-text="need">Starting with a game save?</h2><p data-text="guide">Open your .sv file in the Windows app and choose Export full report. Then open that CSV here.</p><a href="https://jesselioh.github.io/dankagu/#scatter-analyzer" data-text="windows">Find the Windows download</a></div>
+      <section class="guide" aria-labelledby="save-location">
+        <div class="path-heading">
+          <h2 id="save-location"><label for="save-path" data-text="pathTitle">Typical Windows save location</label></h2>
+          <button id="copy-path" type="button" class="secondary"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span data-text="copy">Copy path</span></button>
+        </div>
+        <input id="save-path" type="text" readonly spellcheck="false" dir="ltr" value="%USERPROFILE%\AppData\LocalLow\AllianceArts\DankaguPL\save">
+        <p id="copy-status" role="status" aria-live="polite"></p>
+        <ol class="path-steps">
+          <li data-text="pathStep1">Copy the path, then choose Open save or report…</li>
+          <li data-text="pathStep2">In the file picker, press Ctrl+L, paste with Ctrl+V, then press Enter.</li>
+          <li data-text="pathStep3">Open the numbered folder for your Steam account. Select save01_0.sv or save01_1.sv. For the B181 beta, select b181_save01_0.sv or b181_save01_1.sv. If both files for your version exist, choose the most recently modified one.</li>
+        </ol>
+      </section>
     </section>
     <footer>Scatter Analyzer v1.9.2</footer>
     <noscript>This analyzer requires JavaScript to read your report locally.</noscript>
@@ -39,9 +54,20 @@
       <h2 id="consent-title" data-text="consentTitle">Send this game save for analysis?</h2>
       <p id="consent-body" data-text="consentBody">The private save reader will receive this file, return its chart results, and discard it after analysis.</p>
       <p class="chosen"><strong id="chosen-name"></strong><span id="consent-destination"></span></p>
-      <p data-text="localOption">To keep this save on your device, export a CSV with the Windows app and open the CSV here.</p>
+      <button id="consent-privacy" type="button" class="quiet-button" aria-haspopup="dialog" aria-controls="privacy" data-text="privacyTitle">Privacy notice</button>
       <div class="dialog-actions"><button id="cancel-upload" type="button" class="secondary" data-text="cancel" autofocus>Cancel</button><button id="allow-upload" type="button" data-text="allow">Send this save</button></div>
     </form>
+  </dialog>
+  <dialog id="privacy" aria-labelledby="privacy-title">
+    <h2 id="privacy-title" tabindex="-1" data-text="privacyTitle">Privacy notice</h2>
+    <h3 data-text="privacyCsvTitle">CSV reports</h3>
+    <p data-text="privacyCsv">Your browser reads the selected CSV on your device. Its contents are never uploaded, including when you compare two reports.</p>
+    <h3 data-text="privacySaveTitle">Game saves (.sv)</h3>
+    <p data-text="privacySave">For each save, the analyzer shows the filename and the receiving service. Only when you choose “Send this save” does it send that file and its name over HTTPS. The service validates and decodes the save in memory, then returns the chart results and validation details to your browser. Cancel to keep the file on your device.</p>
+    <h3 data-text="privacyUseTitle">Storage and sharing</h3>
+    <p data-text="privacyRetention">The analyzer reads your files without changing them. The save reader does not store copies of saves or results after processing. Reloading or closing the page clears the loaded results from the viewer.</p>
+    <p data-text="privacySharing">Only the save reader and its hosting infrastructure process the uploaded file. The analyzer does not publish saves or scores, send them to GitHub, or share them with other players or third parties for their own use.</p>
+    <div class="dialog-actions"><button id="privacy-close" type="button" class="secondary" data-text="privacyClose">Close</button></div>
   </dialog>
   <input id="file" type="file" accept=".csv,.sv" hidden>
 </body>
