@@ -21,3 +21,5 @@
 ```
 
 On success, `payload.data` contains the plottable records and `payload.reportRows` contains the report inventory. The parser uses ratings and names from the file. If a previously filtered report contains only a few charts, those are the rows available to the viewer. An application embedding this worker can render validation information from `payload.metadata.report`.
+
+Set `prepareStampCheck: true` in the load message to compute a proof for a stamped CSV with Web Crypto. When a stamp has the expected format and placement, `payload.stampCheck` contains the encrypted stamp, SHA-256 digest, report format, and record count. The hosted app sends those four values to its configured validation service over HTTPS. The CSV file, filename, and individual chart records stay in the browser. If validation is unavailable, the app can still open and compare the report locally.
