@@ -7,9 +7,9 @@
   <meta name="description" content="Analyze chart accuracy and compare two players. Open CSV reports locally or choose the private reader for game saves.">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; worker-src 'self'; frame-src 'self'; connect-src 'self' https:; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Scatter Analyzer · DankaguPL Lab</title>
-  <link rel="stylesheet" href="./app.css?ui=save-location">
+  <link rel="stylesheet" href="./app.css?ui=privacy-policy">
   <script src="./config.js"></script>
-  <script src="./browser.js?ui=save-location" defer></script>
+  <script src="./browser.js?ui=csv-download" defer></script>
 </head>
 <body>
   <main id="start">
@@ -26,7 +26,7 @@
       <div class="picker">
         <div class="file-actions">
           <button id="browse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8Z"/><path d="M3 10h18"/></svg><span data-text="browse">Open save or report…</span></button>
-          <button id="privacy-open" type="button" class="quiet-button" aria-haspopup="dialog" aria-controls="privacy" data-text="privacyTitle">Privacy notice</button>
+          <button id="privacy-open" type="button" class="quiet-button" aria-haspopup="dialog" aria-controls="privacy" data-text="privacyTitle">Privacy Policy</button>
         </div>
         <p class="detail" data-text="formats">CSV reports open locally. Game saves use the private save reader after your confirmation.</p>
         <div id="message" class="message" role="status" aria-live="polite" hidden></div>
@@ -54,20 +54,37 @@
       <h2 id="consent-title" data-text="consentTitle">Send this game save for analysis?</h2>
       <p id="consent-body" data-text="consentBody">The private save reader will receive this file, return its chart results, and discard it after analysis.</p>
       <p class="chosen"><strong id="chosen-name"></strong><span id="consent-destination"></span></p>
-      <button id="consent-privacy" type="button" class="quiet-button" aria-haspopup="dialog" aria-controls="privacy" data-text="privacyTitle">Privacy notice</button>
+      <button id="consent-privacy" type="button" class="quiet-button" aria-haspopup="dialog" aria-controls="privacy" data-text="privacyTitle">Privacy Policy</button>
       <div class="dialog-actions"><button id="cancel-upload" type="button" class="secondary" data-text="cancel" autofocus>Cancel</button><button id="allow-upload" type="button" data-text="allow">Send this save</button></div>
     </form>
   </dialog>
   <dialog id="privacy" aria-labelledby="privacy-title">
-    <h2 id="privacy-title" tabindex="-1" data-text="privacyTitle">Privacy notice</h2>
-    <h3 data-text="privacyCsvTitle">CSV reports</h3>
-    <p data-text="privacyCsv">Your browser reads the selected CSV on your device. Its contents are never uploaded, including when you compare two reports.</p>
-    <h3 data-text="privacySaveTitle">Game saves (.sv)</h3>
-    <p data-text="privacySave">For each save, the analyzer shows the filename and the receiving service. Only when you choose “Send this save” does it send that file and its name over HTTPS. The service validates and decodes the save in memory, then returns the chart results and validation details to your browser. Cancel to keep the file on your device.</p>
-    <h3 data-text="privacyUseTitle">Storage and sharing</h3>
-    <p data-text="privacyRetention">The analyzer reads your files without changing them. The save reader does not store copies of saves or results after processing. Reloading or closing the page clears the loaded results from the viewer.</p>
-    <p data-text="privacySharing">Only the save reader and its hosting infrastructure process the uploaded file. The analyzer does not publish saves or scores, send them to GitHub, or share them with other players or third parties for their own use.</p>
-    <div class="dialog-actions"><button id="privacy-close" type="button" class="secondary" data-text="privacyClose">Close</button></div>
+    <div class="privacy-heading">
+      <h2 id="privacy-title" tabindex="-1" data-text="privacyTitle">Privacy Policy</h2>
+      <button id="privacy-close" type="button" class="secondary" data-text="privacyClose">Close</button>
+    </div>
+    <div class="privacy-body" tabindex="0" role="region" aria-labelledby="privacy-title">
+      <section class="privacy-section" aria-labelledby="privacy-section-1">
+        <h3 id="privacy-section-1" data-text="privacySection1Heading">Information we process</h3>
+        <p data-text="privacySection1Body">Your browser reads CSV reports on your device. When you select a game save (.sv), the confirmation dialog identifies the file and the receiving service. Only if you confirm does the browser send that file and its filename over HTTPS. Each save, including a comparison save, requires its own confirmation.</p>
+      </section>
+      <section class="privacy-section" aria-labelledby="privacy-section-2">
+        <h3 id="privacy-section-2" data-text="privacySection2Heading">How we use save data</h3>
+        <p data-text="privacySection2Body">The save reader validates and analyzes the file in memory to return the scores and details needed for the requested analysis. Scatter Analyzer leaves the original file untouched. We use player data to provide the analysis you request.</p>
+      </section>
+      <section class="privacy-section" aria-labelledby="privacy-section-3">
+        <h3 id="privacy-section-3" data-text="privacySection3Heading">Data retention</h3>
+        <p data-text="privacySection3Body">Scatter Analyzer does not save uploaded files or analysis results in a database or keep copies after processing. The web app holds loaded data in the current page. Close or reload the page to clear it. Any files you download remain where your browser saves them.</p>
+      </section>
+      <section class="privacy-section" aria-labelledby="privacy-section-4">
+        <h3 id="privacy-section-4" data-text="privacySection4Heading">Sharing and hosting</h3>
+        <p data-text="privacySection4Body">We do not sell player data, publish scores, or share them with other users or advertisers. On the public DankaguPL Lab site, GitHub Pages hosts the app and OpenAI Sites hosts the save reader. Save contents go only to the save reader and its hosting infrastructure for processing. The reader does not send them to GitHub. GitHub Pages logs visitor IP addresses for security. The save reader’s host may also keep standard connection and security logs.</p>
+      </section>
+      <section class="privacy-section" aria-labelledby="privacy-section-5">
+        <h3 id="privacy-section-5" data-text="privacySection5Heading">Your choices</h3>
+        <p data-text="privacySection5Body">Cancel the upload prompt to keep the selected save on your device. To keep a report for later, download its CSV and save it on your computer. You can reopen it here for local analysis or comparison. The browser remembers your language choice separately from your files and scores.</p>
+      </section>
+    </div>
   </dialog>
   <input id="file" type="file" accept=".csv,.sv" hidden>
 </body>
