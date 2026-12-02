@@ -149,7 +149,14 @@ function parseCSV(text) {
 }
 
 
-export async function readReport(file) {
+async function stampCheckFor(stamp, kind, columns, rows) {
+  const canonical = JSON.stringify({ columns, rows: rows.map(row => columns.map(field => row[field])) });
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(canonical));
+  const bodyDigest = Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, '0')).join('');
+  return { stamp, bodyDigest, rowCount: rows.length, kind };
+}
+
+export async function readReport(file, { prepareStampCheck = false } = {}) {
   if (!(file instanceof Blob) || typeof file.name !== 'string' || !file.name.toLowerCase().endsWith('.csv')) {
     fail('REPORT_EXTENSION', 'Choose a CSV report exported by Scatter Analyzer.');
   }
@@ -173,25 +180,39 @@ export async function readReport(file) {
     else if (marked || !sameColumns(columns, PYTHON_V13_COLUMNS)) fail('REPORT_SCHEMA', 'Unsupported report columns. Choose an Analyzer CSV.');
   }
   if (parsed.some(record => record.length !== header.length)) fail('REPORT_CSV', 'A row has the wrong number of fields.');
+  const stamp = marked ? parsed[0]?.at(-1) : null;
+  const stampFormat = STAMP_COLUMNS.indexOf(header.at(-1)) + 1;
+  let malformedStamp = marked && (!stamp || stamp.length > 4096
+    || !new RegExp(`^DKPL${stampFormat}\\.[A-Za-z0-9_-]+$`).test(stamp)
+    || parsed.slice(1).some(record => record.at(-1) !== ''));
   // Signed empty Analyzer exports have one metadata-only record.
   if (marked && parsed.length === 1 && parsed[0].slice(0,-1).every(cell => cell === '')) parsed.shift();
   if (parsed.length > MAX_ROWS) fail('REPORT_ROWS', 'Too many chart records.');
   const rows = parsed.map(cells => {
     const input = Object.fromEntries(columns.map((name,index) => [name,cells[index]]));
-    if (header.at(-1) === 'validation_stamp') {
-      for (const field of kind === 'filtered' ? ['title'] : ['title_ja','title_zh_cn','title_en']) input[field] = decodeTitle(input[field]);
+    if (stampFormat === 2) {
+      for (const field of kind === 'filtered' ? ['title'] : ['title_ja','title_zh_cn','title_en']) {
+        const original = input[field];
+        input[field] = decodeTitle(original);
+        if (encodeTitle(input[field]) !== original) malformedStamp = true;
+      }
     }
     if (firstLegacyFormat) Object.assign(input, {note_count:null, frame_perfect:null, title_en:''});
-    const row = normalizeRow(input, kind, !marked);
-    if (row.accuracy !== null) row.accuracy = Math.min(row.accuracy,100);
-    if (kind === 'filtered') Object.assign(row, {title_ja:row.title, title_zh_cn:row.title, title_en:row.title});
-    return row;
+    return normalizeRow(input, kind, !marked);
   });
   validateUnique(rows);
 
+  // Verify the parsed values before applying display-only adjustments.
+  let stampCheck;
+  if (prepareStampCheck && marked && !malformedStamp) {
+    try { stampCheck = await stampCheckFor(stamp, kind, columns, rows); }
+    catch { /* Local analysis still works when the Web Crypto API is unavailable. */ }
+  }
   const data = [], missing = new Set(), suppliedSongs = new Set();
   let inconsistentFailedCount = 0, ratedCharts = 0;
   for (const row of rows) {
+    if (row.accuracy !== null) row.accuracy = Math.min(row.accuracy,100);
+    if (kind === 'filtered') Object.assign(row, {title_ja:row.title, title_zh_cn:row.title, title_en:row.title});
     if (row.level !== null) {ratedCharts++; suppliedSongs.add(row.music_id);}
     const failedWithoutResult = row.status === 'FAILED' && !(row.play_count >= 1 && row.accuracy > 0);
     if (failedWithoutResult) inconsistentFailedCount++;
@@ -201,14 +222,14 @@ export async function readReport(file) {
         [row.play_count,row.clear_count,row.accuracy,row.score,row.max_combo].some(value => value > 0))) missing.add(row.music_id);
   }
   const name = file.name, modified = new Date(file.lastModified);
-  const report = {name, kind, verified:false, integrity:'web-unverified', origin:'unknown',
+  const report = {name, kind, verified:false, integrity:malformedStamp ? 'failed' : 'web-unverified', origin:'unknown',
     version:null, generatedAt:null, modifiedAt:Number.isFinite(modified.getTime()) ? modified.toISOString() : null,
-    stampPresent:marked && header.length > 1, timestampMismatch:false, newerGenerator:false, inconsistentFailedCount};
+    stampPresent:marked, timestampMismatch:false, newerGenerator:false, inconsistentFailedCount};
   return {
     metadata: {source_type:'csv', source_name:name, generated_at:null, counter:null, report,
       catalog_support:{supported_music_count:suppliedSongs.size, supported_chart_count:ratedCharts,
         unsupported_music_count:missing.size, unsupported_music_ids:[...missing].sort((a,b)=>a-b),
         evidence:'report_only_missing_rating'}},
-    warnings:[], data, reportRows:rows
+    warnings:[], data, reportRows:rows, ...(stampCheck ? {stampCheck} : {})
   };
 }
