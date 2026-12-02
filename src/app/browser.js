@@ -1,14 +1,14 @@
 'use strict';
 
 (() => {
-  const info = { version: '1.9.2', supportedDlc: 17 };
+  const info = { version: '1.9.3', supportedDlc: 17 };
   // Keep the same unsigned report columns as the web and desktop CSV readers.
   const reportColumns = ['music_id', 'chart_id', 'mode', 'difficulty', 'level', 'accuracy', 'status', 'score',
     'play_count', 'clear_count', 'max_combo', 'note_count', 'official', 'frame_perfect', 'title_ja', 'title_zh_cn', 'title_en'];
   const strings = {
     en: {
       intro: 'Explore your chart accuracy by difficulty. Open a second report to track your progress or compare scores with another player.',
-      browse: 'Open save or report…', formats: 'CSV reports open locally. Game saves use the private save reader after your confirmation.',
+      browse: 'Open save or report…', formats: 'CSV reports open locally. Stamp checks use a digest. Game saves are sent only after you confirm.',
       language: 'Language', loading: 'Reading file…', dashboard: 'Accuracy scatter plot',
       pathTitle: 'Typical Windows save location', copy: 'Copy path', copied: 'Path copied.',
       copyManually: 'The path is selected. Press Ctrl+C or use your device’s Copy command.',
@@ -18,7 +18,7 @@
       privacyTitle: "Privacy Policy",
       privacyClose: "Close",
       privacySection1Heading: "Information we process",
-      privacySection1Body: "Your browser reads CSV reports on your device. When you select a game save (.sv), the confirmation dialog identifies the file and the receiving service. Only if you confirm does the browser send that file and its filename over HTTPS. Each save, including a comparison save, requires its own confirmation.",
+      privacySection1Body: "Your browser reads CSV reports on your device. To validate a stamped report, it sends the encrypted stamp, a SHA-256 digest, the record count, and the report format to the validation service over HTTPS. The CSV file, its filename, and individual scores stay on your device. When you select a game save (.sv), the confirmation dialog identifies the file and the receiving service. The browser sends the save and its filename only after you confirm, separately for each save.",
       privacySection2Heading: "How we use save data",
       privacySection2Body: "The save reader validates and analyzes the file in memory to return the scores and details needed for the requested analysis. Scatter Analyzer leaves the original file untouched. We use player data to provide the analysis you request.",
       privacySection3Heading: "Data retention",
@@ -39,7 +39,7 @@
     },
     'zh-CN': {
       intro: '按谱面等级查看准确度。打开第二份报告，可以追踪自己的进步，也可以和其他玩家逐谱对比。',
-      browse: '打开存档或报告…', formats: 'CSV 报告在浏览器本地读取。打开游戏存档时，会先征得你的同意，再由专用服务解析。',
+      browse: '打开存档或报告…', formats: 'CSV 报告在浏览器内读取，印章校验使用摘要。游戏存档须经你确认后才会发送。',
       language: '语言', loading: '正在读取文件…', dashboard: '准确度散点图',
       pathTitle: 'Windows 存档的常用位置', copy: '复制路径', copied: '路径已复制。',
       copyManually: '路径已选中。请按 Ctrl+C，或使用设备上的「复制」命令。',
@@ -49,7 +49,7 @@
       privacyTitle: "隐私政策",
       privacyClose: "关闭",
       privacySection1Heading: "一、我们处理哪些数据",
-      privacySection1Body: "CSV 报告始终由浏览器在您的设备上读取。选择游戏存档（.sv）时，页面会显示所选文件名和接收服务。只有您明确确认发送后，浏览器才会通过 HTTPS 传输该文件及其文件名。主存档和对比存档均须逐份确认。",
+      privacySection1Body: "CSV 报告由浏览器在您的设备上读取。校验带有印章的报告时，浏览器仅通过 HTTPS 向校验服务发送加密印章、SHA-256 摘要、记录数量和报告格式。CSV 文件、文件名和每条成绩均留在您的设备上。打开游戏存档（.sv）时，页面会显示文件名及接收服务。仅在您逐份确认后，浏览器才会发送主存档或对比存档及其文件名。",
       privacySection2Heading: "二、存档数据的使用范围",
       privacySection2Body: "解析服务仅为完成您请求的分析，在内存中校验、读取存档，并将页面所需的成绩数据和校验信息返回给您的浏览器。Scatter Analyzer 不会修改您设备中的原始文件。",
       privacySection3Heading: "三、数据保存与清除",
@@ -70,7 +70,7 @@
     },
     ja: {
       intro: '譜面レベルごとの精度を確認できます。2つ目のレポートを開くと、過去の記録やほかのプレイヤーの成績と譜面ごとに比較できます。',
-      browse: 'セーブまたはレポートを開く…', formats: 'CSV レポートはブラウザー内で読み込みます。ゲームのセーブは、確認後に専用サービスで解析します。',
+      browse: 'セーブまたはレポートを開く…', formats: 'CSV はブラウザー内で読み込み、ハッシュ値でスタンプを検証します。ゲームのセーブは確認後に送信します。',
       language: '言語', loading: 'ファイルを読み込み中…', dashboard: '精度の散布図',
       pathTitle: 'Windows での一般的なセーブデータの保存場所', copy: 'パスをコピー', copied: 'パスをコピーしました。',
       copyManually: 'パスを選択しました。Ctrl+C を押すか、端末の「コピー」を選んでください。',
@@ -80,7 +80,7 @@
       privacyTitle: "プライバシーポリシー",
       privacyClose: "閉じる",
       privacySection1Heading: "1. 取り扱うデータ",
-      privacySection1Body: "CSV レポートは、お使いの端末のブラウザ内で読み込みます。ゲームのセーブデータ（.sv）を選択すると、ファイル名と送信先が確認画面に表示されます。同意いただいた場合に限り、ファイル本体とファイル名を HTTPS で送信します。比較用のセーブデータについても、ファイルごとに確認します。",
+      privacySection1Body: "CSV レポートはお使いの端末のブラウザ内で読み込みます。検証スタンプ付きのレポートについては、暗号化されたスタンプ、SHA-256 ハッシュ値、記録件数、レポート形式のみを HTTPS で検証サービスに送信します。CSV のファイル本体、ファイル名、個々の成績は端末内にとどまります。ゲームのセーブデータ（.sv）については、確認画面にファイル名と送信先を表示し、比較用のデータも含め、個別に同意をいただいた場合に限り送信します。",
       privacySection2Heading: "2. 利用目的と処理方法",
       privacySection2Body: "送信されたセーブデータは、ご指定の分析に必要な範囲で取り扱います。解析サービスはメモリ上でファイルを検証・解析し、成績と検証結果をブラウザに返します。お使いの端末にある元のファイルを書き換えることはありません。",
       privacySection3Heading: "3. 保存期間",
@@ -175,11 +175,11 @@
       reject(Object.assign(new Error(event?.message || 'Report reader could not start.'), { code: 'WEB_ENGINE' }));
     }
   }
-  function readFile(file) {
+  function readFile(file, prepareStampCheck) {
     return new Promise((resolve, reject) => {
       if (!reader) {
         try {
-          reader = new Worker(new URL('../engine/worker.mjs', document.baseURI), { type: 'module' });
+          reader = new Worker(new URL('../engine/worker.mjs?ui=report-verification', document.baseURI), { type: 'module' });
         } catch (error) { reject(Object.assign(new Error(error.message), { code: 'WEB_ENGINE' })); return; }
         reader.onerror = resetReader;
         reader.onmessageerror = resetReader;
@@ -193,7 +193,7 @@
       }
       const id = ++nextId;
       pending = { id, resolve, reject };
-      try { reader.postMessage({id, op:'load', file}); } catch (error) { resetReader(error); }
+      try { reader.postMessage({id, op:'load', file, prepareStampCheck}); } catch (error) { resetReader(error); }
     });
   }
   function saveEndpoint() {
@@ -201,6 +201,30 @@
       const endpoint = new URL(window.scatterConfig?.saveEndpoint);
       return endpoint.protocol === 'https:' && !endpoint.username && !endpoint.password ? endpoint : null;
     } catch { return null; }
+  }
+  async function readCSV(file) {
+    const endpoint = saveEndpoint();
+    const {stampCheck, ...payload} = await readFile(file, Boolean(endpoint));
+    if (!endpoint || !stampCheck) return payload;
+    try {
+      const response = await fetch(new URL('/verify-report', endpoint).href, {
+        method:'POST', credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
+        mode:'cors', signal:AbortSignal.timeout(5000), headers:{'Content-Type':'application/json'},
+        body:JSON.stringify(stampCheck),
+      });
+      if (!response.ok) return payload;
+      const result = await response.json();
+      if (result?.ok !== true) return payload;
+      const report = payload.metadata.report;
+      if (result.valid === false) report.integrity = 'failed';
+      if (result.valid === true && typeof result.report?.version === 'string' && typeof result.report?.generatedAt === 'string') {
+        const {version, origin, generatedAt, browserDownload, sourceTimestampMismatch, sourceIntegrityFailed} = result.report;
+        Object.assign(report, {verified:true, integrity:'verified', version, origin, generatedAt,
+          browserDownload, sourceTimestampMismatch, sourceIntegrityFailed});
+        payload.metadata.generated_at = generatedAt;
+      }
+    } catch { /* Failed or offline connections leave readable reports unverified. */ }
+    return payload;
   }
   async function copySavePath() {
     const field = $('save-path');
@@ -283,7 +307,7 @@
     const next = document.createElement('iframe');
     next.id = 'graph-frame';
     next.title = strings[language].dashboard;
-    next.src = './dashboard.html?ui=csv-stamp&lang=' + encodeURIComponent(language);
+    next.src = './dashboard.html?ui=report-verification&lang=' + encodeURIComponent(language);
     if (graph) graph.replaceWith(next);
     else document.body.append(next);
     graph = next;
@@ -296,7 +320,7 @@
     render();
     try {
       if (!/\.(sv|csv)$/i.test(file.name)) throw Object.assign(new Error(), {code:'UNSUPPORTED_SOURCE'});
-      const payload = /\.sv$/i.test(file.name) ? await readSave(file) : await readFile(file);
+      const payload = /\.sv$/i.test(file.name) ? await readSave(file) : await readCSV(file);
       if (!payload) return;
       if (scope === 'current') {
         current = payload;
