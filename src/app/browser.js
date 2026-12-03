@@ -219,7 +219,7 @@
     try {
       const response = await fetch(new URL('/verify-report', endpoint).href, {
         method:'POST', credentials:'omit', cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
-        mode:'cors', signal:AbortSignal.timeout(5000), headers:{'Content-Type':'application/json'},
+        mode:'cors', signal:AbortSignal.timeout(20_000), headers:{'Content-Type':'application/json'},
         body:JSON.stringify(stampCheck),
       });
       if (!response.ok) return payload;
@@ -357,8 +357,8 @@
   async function readSample() {
     let blob;
     try {
-      const response = await fetch(sampleUrl, {mode:'same-origin', credentials:'omit', redirect:'error',
-        signal:AbortSignal.timeout(8000)});
+      const response = await fetch(sampleUrl, {mode:'same-origin', credentials:'omit', cache:'no-store', redirect:'error',
+        signal:AbortSignal.timeout(15_000)});
       if (!response.ok) throw new Error();
       blob = await response.blob();
     } catch {
