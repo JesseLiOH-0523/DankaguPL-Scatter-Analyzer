@@ -4,6 +4,28 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const { fixture, create } = require('./dashboard-harness.cjs');
 
+test('a new report plots both key modes until the user filters them', async t => {
+  const current = fixture();
+  current.data[1] = { ...current.data[1], mode: '4K', chart_id: 7 };
+  const reference = { name: 'other-example.csv', rows: current.data.map(row => ({ ...row })) };
+  const ui = create(current, { initialComparison: reference });
+  t.after(() => ui.close());
+  await ui.ready();
+
+  const keyMode = mode => ui.d.querySelector(`input[data-filter="mode"][value="${mode}"]`);
+  const plottedModes = () => [...new Set(Array.from(ui.state.plotted, point => point.r.mode))].sort();
+  assert(keyMode('4K').checked);
+  assert(keyMode('6K').checked);
+  assert.deepEqual(plottedModes(), ['4K', '6K']);
+
+  keyMode('4K').click();
+  assert.deepEqual(plottedModes(), ['6K']);
+  keyMode('6K').click();
+  keyMode('4K').click();
+  assert.deepEqual(plottedModes(), ['4K']);
+  assert.deepEqual(ui.errors, []);
+});
+
 test('the primary plot stays above its comparison, including coincident markers', async t => {
   const current = fixture();
   const reference = { name: 'other-example.csv', rows: current.data.map(row => ({ ...row })) };
