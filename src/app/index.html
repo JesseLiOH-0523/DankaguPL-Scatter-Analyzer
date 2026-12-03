@@ -9,7 +9,7 @@
   <title>Scatter Analyzer · DankaguPL Lab</title>
   <link rel="stylesheet" href="./app.css?ui=privacy-policy">
   <script src="./config.js"></script>
-  <script src="./browser.js?ui=report-verification" defer></script>
+  <script src="./browser.js?ui=sample-report" defer></script>
 </head>
 <body>
   <main id="start">
@@ -26,6 +26,7 @@
       <div class="picker">
         <div class="file-actions">
           <button id="browse" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8Z"/><path d="M3 10h18"/></svg><span data-text="browse">Open save or report…</span></button>
+          <button id="load-sample" type="button" class="secondary" data-text="loadSample" hidden>View sample report</button>
           <button id="privacy-open" type="button" class="quiet-button" aria-haspopup="dialog" aria-controls="privacy" data-text="privacyTitle">Privacy Policy</button>
         </div>
         <p class="detail" data-text="formats">CSV reports open locally. Game saves use the private save reader after your confirmation.</p>
@@ -46,7 +47,7 @@
         </ol>
       </section>
     </section>
-    <footer>Scatter Analyzer v1.9.2</footer>
+    <footer>Scatter Analyzer v1.9.3</footer>
     <noscript>This analyzer requires JavaScript to read your report locally.</noscript>
   </main>
   <dialog id="consent" aria-labelledby="consent-title" aria-describedby="consent-body consent-destination">
@@ -78,7 +79,7 @@
       </section>
       <section class="privacy-section" aria-labelledby="privacy-section-4">
         <h3 id="privacy-section-4" data-text="privacySection4Heading">Sharing and hosting</h3>
-        <p data-text="privacySection4Body">We do not sell player data, publish scores, or share them with other users or advertisers. On the public DankaguPL Lab site, GitHub Pages hosts the app and OpenAI Sites hosts the save reader. Save contents go only to the save reader and its hosting infrastructure for processing. The reader does not send them to GitHub. GitHub Pages logs visitor IP addresses for security. The save reader’s host may also keep standard connection and security logs.</p>
+        <p data-text="privacySection4Body">We do not sell, publish, or share data from files you open with other users or advertisers. On the public DankaguPL Lab site, GitHub Pages hosts the app and OpenAI Sites hosts the save reader. Save contents go only to the save reader and its hosting infrastructure for processing. The reader does not send them to GitHub. GitHub Pages logs visitor IP addresses for security. The save reader’s host may also keep standard connection and security logs.</p>
       </section>
       <section class="privacy-section" aria-labelledby="privacy-section-5">
         <h3 id="privacy-section-5" data-text="privacySection5Heading">Your choices</h3>
