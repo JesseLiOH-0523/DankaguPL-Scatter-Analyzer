@@ -4,6 +4,8 @@ Explore chart difficulty and note accuracy in *Touhou Danmaku Kagura Phantasia L
 
 [Open DankaguPL Lab](https://jesselioh.github.io/dankagu/#scatter-analyzer) · [Latest Windows x64 release](https://github.com/JesseLiOH/DankaguPL-Scatter-Analyzer/releases/latest)
 
+Choose **View sample report** on the hosted analyzer to explore a report based on real plays with example song names and IDs. Both 4K and 6K are selected when you open a report in the web viewer.
+
 The web edition reads Analyzer CSVs on your device. To open a game save (`.sv`) online, confirm the prompt to send that file to the dedicated save reader. The service processes the save in memory, returns the analysis to your browser and discards the file. For fully local save analysis, download the Windows edition.
 
 The hosted web analyzer and Windows v1.9.3 can both verify validation stamps from either edition. The web analyzer computes the CSV’s SHA-256 digest locally and sends the digest, encrypted stamp, row count, and report format to its validation service. The CSV itself stays on your device. An unsigned report or an unavailable service leaves the report unverified. Readable reports with altered contents open with an integrity warning.
@@ -21,6 +23,8 @@ python -m http.server 8000 --bind 127.0.0.1
 ```
 
 Self-hosting the static viewer is sufficient to read CSV reports. To accept game saves and verify report stamps on your site, set the save endpoint in `src/app/config.js` to the HTTPS `/analyze` URL of a compatible service. The viewer uses `/verify-report` on the same origin for validation. Allow your site’s origin in the service’s CORS configuration.
+
+To offer your own public sample, set `data-sample-url` on the `load-sample` button in `src/app/index.html` to an unsigned sample CSV served from the same origin.
 
 For a first comparison, generate two small reports with invented chart titles and results. Open `demo-reports/current.csv` in the viewer and select `demo-reports/previous.csv` as the comparison. These examples use the unsigned legacy CSV format, so their validation status is *unverified*.
 
