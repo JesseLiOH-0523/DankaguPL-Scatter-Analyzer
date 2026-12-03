@@ -9,6 +9,7 @@
     en: {
       intro: 'Explore your chart accuracy by difficulty. Open a second report to track your progress or compare scores with another player.',
       browse: 'Open save or report…', formats: 'CSV reports open locally. Stamp checks use a digest. Game saves are sent only after you confirm.',
+      loadSample: 'View sample report', sampleName: 'Sample report', sampleRead: 'The sample could not be loaded. Try again or open your own report.',
       language: 'Language', loading: 'Reading file…', dashboard: 'Accuracy scatter plot',
       pathTitle: 'Typical Windows save location', copy: 'Copy path', copied: 'Path copied.',
       copyManually: 'The path is selected. Press Ctrl+C or use your device’s Copy command.',
@@ -24,7 +25,7 @@
       privacySection3Heading: "Data retention",
       privacySection3Body: "Scatter Analyzer does not save uploaded files or analysis results in a database or keep copies after processing. The web app holds loaded data in the current page. Close or reload the page to clear it. Any files you download remain where your browser saves them.",
       privacySection4Heading: "Sharing and hosting",
-      privacySection4Body: "We do not sell player data, publish scores, or share them with other users or advertisers. On the public DankaguPL Lab site, GitHub Pages hosts the app and OpenAI Sites hosts the save reader. Save contents go only to the save reader and its hosting infrastructure for processing. The reader does not send them to GitHub. GitHub Pages logs visitor IP addresses for security. The save reader’s host may also keep standard connection and security logs.",
+      privacySection4Body: "We do not sell or publish data from files you open, or share it with other users or advertisers. On the public DankaguPL Lab site, GitHub Pages hosts the app and OpenAI Sites hosts the save reader. Save contents go only to the save reader and its hosting infrastructure for processing. The reader does not send them to GitHub. GitHub Pages logs visitor IP addresses for security. The save reader’s host may also keep standard connection and security logs.",
       privacySection5Heading: "Your choices",
       privacySection5Body: "Cancel the upload prompt to keep the selected save on your device. To keep a report for later, download its CSV and save it on your computer. You can reopen it here for local analysis or comparison. The browser remembers your language choice separately from your files and scores.",
       consentTitle: 'Send this game save for analysis?', consentBody: 'The private save reader will receive the selected file, return its chart results, and discard the file after analysis.',
@@ -40,6 +41,7 @@
     'zh-CN': {
       intro: '按谱面等级查看准确度。打开第二份报告，可以追踪自己的进步，也可以和其他玩家逐谱对比。',
       browse: '打开存档或报告…', formats: 'CSV 报告在浏览器内读取，印章校验使用摘要。游戏存档须经你确认后才会发送。',
+      loadSample: '试用示例报告', sampleName: '示例报告', sampleRead: '无法载入示例。请重试，或打开您自己的报告。',
       language: '语言', loading: '正在读取文件…', dashboard: '准确度散点图',
       pathTitle: 'Windows 存档的常用位置', copy: '复制路径', copied: '路径已复制。',
       copyManually: '路径已选中。请按 Ctrl+C，或使用设备上的「复制」命令。',
@@ -55,7 +57,7 @@
       privacySection3Heading: "三、数据保存与清除",
       privacySection3Body: "本工具不会将上传的存档或分析结果写入数据库，也不会在解析完成后保留副本。页面加载的数据仅供本次查看，关闭或刷新页面即可清除。您主动下载的 CSV 或图片由浏览器保存到您的设备，仍可在下载位置找到。",
       privacySection4Heading: "四、数据共享与服务托管",
-      privacySection4Body: "本工具不会出售或公开玩家数据，也不会向其他玩家或广告服务提供这些数据。DankaguPL Lab 的公开网页由 GitHub Pages 托管，存档解析服务由 OpenAI Sites 托管。存档内容仅由解析服务及其托管基础设施处理，解析服务不会将其发送至 GitHub。GitHub Pages 会出于安全目的记录访问者的 IP 地址，解析服务的托管方也可能记录常规连接与安全日志。",
+      privacySection4Body: "本工具不会出售或公开您打开的文件中的数据，也不会向其他玩家或广告服务提供这些数据。DankaguPL Lab 的公开网页由 GitHub Pages 托管，存档解析服务由 OpenAI Sites 托管。存档内容仅由解析服务及其托管基础设施处理，解析服务不会将其发送至 GitHub。GitHub Pages 会出于安全目的记录访问者的 IP 地址，解析服务的托管方也可能记录常规连接与安全日志。",
       privacySection5Heading: "五、您可以如何选择",
       privacySection5Body: "您可以在确认框中取消发送存档，也可以直接打开 CSV，在设备上完成分析。如需长期留存报告，请下载 CSV 并保存到自己的电脑，日后可在本工具中重新打开或用作对比。浏览器单独保存您选择的界面语言。",
       consentTitle: '发送这份游戏存档进行解析？', consentBody: '专用的存档解析服务会接收此次选择的文件，返回谱面成绩，并在解析结束后丢弃存档。',
@@ -71,6 +73,7 @@
     ja: {
       intro: '譜面レベルごとの精度を確認できます。2つ目のレポートを開くと、過去の記録やほかのプレイヤーの成績と譜面ごとに比較できます。',
       browse: 'セーブまたはレポートを開く…', formats: 'CSV はブラウザー内で読み込み、ハッシュ値でスタンプを検証します。ゲームのセーブは確認後に送信します。',
+      loadSample: 'サンプルを試す', sampleName: 'サンプルレポート', sampleRead: 'サンプルを読み込めませんでした。もう一度試すか、ご自分のレポートを開いてください。',
       language: '言語', loading: 'ファイルを読み込み中…', dashboard: '精度の散布図',
       pathTitle: 'Windows での一般的なセーブデータの保存場所', copy: 'パスをコピー', copied: 'パスをコピーしました。',
       copyManually: 'パスを選択しました。Ctrl+C を押すか、端末の「コピー」を選んでください。',
@@ -86,7 +89,7 @@
       privacySection3Heading: "3. 保存期間",
       privacySection3Body: "アップロードされたファイルや解析結果をデータベース等に保存することはなく、処理後にサービス側で写しを保持することもありません。読み込んだデータは表示中のページでのみ使用され、ページを閉じるか再読み込みすると破棄されます。ご自身でダウンロードしたファイルは端末に残ります。",
       privacySection4Heading: "4. 第三者への提供とホスティング",
-      privacySection4Body: "プレイヤーのデータを販売または公開することはありません。ほかの利用者や広告配信事業者にも提供しません。公開サイト DankaguPL Lab のページは GitHub Pages で、セーブデータの解析サービスは OpenAI Sites で運用しています。セーブデータの内容は解析サービスとそのホスティング基盤でのみ処理し、解析サービスから GitHub に送信することはありません。GitHub Pages はセキュリティの確保のためにアクセス元の IP アドレスを記録します。解析サービスのホスティング事業者も、通常の接続・セキュリティログを記録する場合があります。",
+      privacySection4Body: "お客様が開いたファイルのデータを販売または公開することはありません。ほかの利用者や広告配信事業者にも提供しません。公開サイト DankaguPL Lab のページは GitHub Pages で、セーブデータの解析サービスは OpenAI Sites で運用しています。セーブデータの内容は解析サービスとそのホスティング基盤でのみ処理し、解析サービスから GitHub に送信することはありません。GitHub Pages はセキュリティの確保のためにアクセス元の IP アドレスを記録します。解析サービスのホスティング事業者も、通常の接続・セキュリティログを記録する場合があります。",
       privacySection5Heading: "5. ご利用時の選択肢",
       privacySection5Body: "送信を希望されない場合は、確認画面でキャンセルを選択してください。レポートを後から利用するには、CSV をダウンロードし、お使いのパソコンに保存してください。保存した CSV は、このツールで再度開いたり、比較に使用したりできます。表示言語の設定は、ファイルや成績とは別に、お使いのブラウザに保存されます。",
       consentTitle: 'このセーブを解析サービスに送信しますか？', consentBody: '専用の解析サービスが選択したファイルを受信し、譜面の成績を返した後、セーブデータを破棄します。',
@@ -102,6 +105,8 @@
   };
   const $ = id => document.getElementById(id);
   const fileInput = $('file');
+  const sampleButton = $('load-sample');
+  const sampleUrl = sampleButton?.dataset.sampleUrl;
   const languageKey = 'dankagupl.scatter.language';
   function initialLanguage() {
     let saved;
@@ -122,7 +127,8 @@
       const match = /^((?:b\d+_)?save)02(_[01]\.sv)$/i.exec(name);
       return strings[language].wrongSave.replace('{file}', match ? match[1] + '01' + match[2] : strings[language].scoreSave);
     }
-    if (code === 'WEB_SAVE_SERVICE') key = 'unavailable';
+    if (code === 'SAMPLE_READ') key = 'sampleRead';
+    else if (code === 'WEB_SAVE_SERVICE') key = 'unavailable';
     else if (code === 'WEB_SAVE_SIZE') key = 'svSize';
     else if (/^SAVE_/.test(code)) key = 'save';
     else if (['REPORT_SCHEMA', 'REPORT_EXTENSION', 'UNSUPPORTED_SOURCE', 'REPORT_STAMP_VERSION'].includes(code)) key = 'schema';
@@ -150,6 +156,10 @@
     }
     if ($('copy-status')) $('copy-status').textContent = words[copyStatus] || '';
     $('browse').disabled = busy;
+    if (sampleButton) {
+      sampleButton.hidden = !sampleUrl;
+      sampleButton.disabled = busy;
+    }
     $('message').hidden = !busy;
     $('message').textContent = busy ? words.loading : '';
     $('error').hidden = !status.error;
@@ -307,20 +317,19 @@
     const next = document.createElement('iframe');
     next.id = 'graph-frame';
     next.title = strings[language].dashboard;
-    next.src = './dashboard.html?ui=report-verification&lang=' + encodeURIComponent(language);
+    next.src = './dashboard.html?ui=sample-report&lang=' + encodeURIComponent(language);
     if (graph) graph.replaceWith(next);
     else document.body.append(next);
     graph = next;
     $('start').hidden = true;
     document.documentElement.scrollTop = 0;
   }
-  async function load(file, scope) {
-    if (busy || !file) return;
+  async function load(scope, name, readSource) {
+    if (busy) return;
     busy = true;
     render();
     try {
-      if (!/\.(sv|csv)$/i.test(file.name)) throw Object.assign(new Error(), {code:'UNSUPPORTED_SOURCE'});
-      const payload = /\.sv$/i.test(file.name) ? await readSave(file) : await readCSV(file);
+      const {file, payload} = await readSource();
       if (!payload) return;
       if (scope === 'current') {
         current = payload;
@@ -337,8 +346,26 @@
       }
     } catch (error) {
       errorScope = scope;
-      attempts[scope] = {code:error.code || 'REPORT_READ', name:file.name};
+      attempts[scope] = {code:error.code || 'REPORT_READ', name};
     } finally { busy = false; render(); }
+  }
+  async function readSelectedFile(file) {
+    if (!/\.(sv|csv)$/i.test(file.name)) throw Object.assign(new Error(), {code:'UNSUPPORTED_SOURCE'});
+    const payload = /\.sv$/i.test(file.name) ? await readSave(file) : await readCSV(file);
+    return {file, payload};
+  }
+  async function readSample() {
+    let blob;
+    try {
+      const response = await fetch(sampleUrl, {mode:'same-origin', credentials:'omit', redirect:'error',
+        signal:AbortSignal.timeout(8000)});
+      if (!response.ok) throw new Error();
+      blob = await response.blob();
+    } catch {
+      throw Object.assign(new Error(), {code:'SAMPLE_READ'});
+    }
+    const file = new File([blob], 'sample-report.csv', {type:'text/csv'});
+    return readSelectedFile(file);
   }
   function closeComparison() {
     comparison = null;
@@ -404,8 +431,14 @@
       saveExportStamped: Boolean(current.csvReport), exportReport
     };
   };
-  fileInput.addEventListener('change', () => { void load(fileInput.files[0], picking); });
+  fileInput.addEventListener('change', () => {
+    const file = fileInput.files[0];
+    if (file) void load(picking, file.name, () => readSelectedFile(file));
+  });
   $('browse').addEventListener('click', () => { void pick('current'); });
+  sampleButton?.addEventListener('click', () => {
+    if (sampleUrl) void load('current', strings[language].sampleName, readSample);
+  });
   $('language').addEventListener('change', () => { void setLanguage($('language').value); });
   $('copy-path')?.addEventListener('click', copySavePath);
   $('privacy-open')?.addEventListener('click', showPrivacy);
